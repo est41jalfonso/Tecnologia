@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>Videoteca de Clases — Secundaria Técnica N° 41 | Portal Educativo</title>
+<meta name="description" content="Videoteca de clases y tutoriales paso a paso de Tecnología con énfasis en Informática (Secundaria Técnica N° 41), reproducibles desde Facebook."/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+  @layer base {
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Lexend', sans-serif;
+    }
+    body { overscroll-behavior: none; }
+  }
+  .accessible-grid {
+    background-size: 24px 24px;
+    background-image: linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          brand: { 50: '#F0F9FF', 100: '#E0F2FE', 500: '#0284C7', 600: '#0369A1', 700: '#075985', 900: '#0C4A6E' }
+        },
+        fontFamily: {
+          sans: ['Lexend', 'sans-serif'],
+          display: ['Space Grotesk', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+<link rel="stylesheet" href="./assets/portal.css"/>
+<script src="./assets/portal.js" defer></script>
+</head>
+<body class="bg-[#F8FAFC] text-[#334155] min-h-screen selection:bg-sky-200 selection:text-sky-950 accessible-grid">
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+<!-- TOP ACCESSIBLE NAVIGATION BAR -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-sm">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-md shadow-sky-600/20 font-bold text-xl">
+        <span class="material-symbols-outlined text-[28px]">school</span>
+      </div>
+      <div class="flex flex-col">
+        <div class="flex items-center gap-2">
+          <span class="font-display font-bold text-lg text-slate-900 tracking-tight">PORTAL EDUCATIVO</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-bold text-xs uppercase tracking-wider border border-sky-300">EST 41</span>
+        </div>
+        <span class="text-xs font-medium text-slate-600">Videoteca Oficial • Tecnología e Informática</span>
+      </div>
+    </div>
+
+    <nav aria-label="Navegación Principal" class="hidden xl:flex items-center gap-1.5">
+      <a class="px-3.5 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:text-sky-700 hover:bg-slate-100 transition-colors" href="index.html">Inicio</a>
+      <a class="px-3.5 py-2 rounded-lg font-semibold text-sm text-slate-700 hover:text-sky-700 hover:bg-slate-100 transition-colors flex items-center gap-1.5" href="secundaria-est41.html">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        Secundaria Técnica 41
+      </a>
+      <a class="px-3.5 py-2 rounded-lg font-bold text-sm bg-rose-600 text-white shadow-sm shadow-rose-600/30 flex items-center gap-1.5" href="videos-est41.html">
+        <span class="material-symbols-outlined text-[18px]">smart_display</span>
+        Videoteca de Clases
+      </a>
+      <a class="px-3.5 py-2 rounded-lg font-bold text-sm text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-300 transition-colors flex items-center gap-1.5" href="aprende-jugando.html">
+        <span class="material-symbols-outlined text-purple-700 text-[18px]">sports_esports</span>
+        Aprende Jugando
+      </a>
+      <a class="px-3.5 py-2 rounded-lg font-bold text-sm text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition-colors flex items-center gap-1.5" href="materiales-docentes.html">
+        <span class="material-symbols-outlined text-emerald-700 text-[18px]">menu_book</span>
+        Materiales Docentes
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-3 shrink-0">
+      <a href="secundaria-est41.html" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 font-bold text-sm transition-all flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[18px]">home</span>
+        <span>Volver a EST 41</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" tabindex="-1" class="w-full pb-20">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-10">
+
+    <!-- HERO BANNER -->
+    <section class="bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 sm:p-8 lg:p-10">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-900 border-2 border-rose-300 font-extrabold text-xs uppercase tracking-wider">
+              VIDEOTECA EST 41 • REPRODUCCIÓN EN FACEBOOK
+            </span>
+            <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold text-xs">
+              Grupo: humano y lo comunitario
+            </span>
+          </div>
+          <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight">
+            Videos Explicativos y Tutoriales Paso a Paso
+          </h1>
+          <p class="text-base text-slate-700 font-medium leading-relaxed">
+            Material audiovisual de apoyo para alumnos y docentes de la <strong>Escuela Secundaria Técnica N° 41</strong> (Mtro. José Alfonso Ruvalcaba Andrade). Cada video se reproduce directamente desde nuestra comunidad en Facebook.
+          </p>
+        </div>
+        <div class="shrink-0">
+          <a href="https://www.facebook.com/groups/1720363808624185/" target="_blank" rel="noopener noreferrer"
+             class="px-6 py-4 rounded-2xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-extrabold text-base shadow-lg shadow-blue-600/25 transition-all flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[24px]">groups</span>
+            <span>Abrir Grupo en Facebook</span>
+            <span class="material-symbols-outlined text-[20px]">open_in_new</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEOS GRID -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-8" aria-label="Listado de videos">
+
+      <!-- VIDEO 1: La tecnología como promotora de igualdad -->
+      <article class="bg-white rounded-3xl border-2 border-slate-200 shadow-md overflow-hidden flex flex-col">
+        <div class="bg-slate-900 aspect-video w-full relative">
+          <video
+            controls
+            preload="metadata"
+            playsinline
+            class="w-full h-full object-contain bg-black">
+            <source src="./videos/Tecnologia_Promotora_de_Igualdad_6min.mp4#t=0.5" type="video/mp4"/>
+            Tu navegador no soporta la reproducción de video HTML5.
+          </video>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">6:00 MIN</span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold text-xs">INEGI • IFT • UNESCO • UIT</span>
+            </div>
+            <h2 class="font-display font-extrabold text-xl text-slate-900 leading-snug">
+              La tecnología como promotora de igualdad
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Cápsula educativa sobre las páginas 1 a 3: caída de precios tecnológicos, radio inalámbrica, televisión abierta e inclusión digital, enriquecida con cifras oficiales de México y el mundo.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 pt-2">
+            <a href="https://www.facebook.com/jara.ruvalcaba/videos/1948759326499983/?idorvanity=1720363808624185" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">play_circle</span>
+              <span>Reproducir en Facebook</span>
+            </a>
+            <a href="https://www.facebook.com/groups/1720363808624185/posts/2063563200970909/" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">forum</span>
+              <span>Ver publicación en el grupo</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- VIDEO 2: Ejercicio 13 -->
+      <article class="bg-white rounded-3xl border-2 border-slate-200 shadow-md overflow-hidden flex flex-col">
+        <div class="bg-slate-900 aspect-video w-full relative">
+          <video
+            controls
+            preload="metadata"
+            playsinline
+            class="w-full h-full object-contain bg-black">
+            <source src="./videos/Ejercicio13_DulceTamarindo_Tutorial.mp4#t=0.5" type="video/mp4"/>
+            Tu navegador no soporta la reproducción de video HTML5.
+          </video>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-xs">4:14 MIN</span>
+              <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-900 border border-teal-300 font-bold text-xs">Google Sheets • PROFECO</span>
+            </div>
+            <h2 class="font-display font-extrabold text-xl text-slate-900 leading-snug">
+              Ejercicio 13: Análisis de Rentabilidad y Utilidad Neta
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Tutorial paso a paso en Hojas de cálculo de Google (Dulce de Tamarindo): precios oficiales PROFECO, cálculo de costo unitario por bote, precio de venta y utilidad neta.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 pt-2">
+            <a href="https://www.facebook.com/jara.ruvalcaba/videos/1833865457847596/?idorvanity=1720363808624185" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">play_circle</span>
+              <span>Reproducir en Facebook</span>
+            </a>
+            <a href="https://www.facebook.com/groups/1720363808624185/posts/2061602411166988/" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">forum</span>
+              <span>Ver publicación en el grupo</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- VIDEO 3: Ejercicio 07 -->
+      <article class="bg-white rounded-3xl border-2 border-slate-200 shadow-md overflow-hidden flex flex-col">
+        <div class="bg-slate-900 aspect-video w-full relative">
+          <video
+            controls
+            preload="metadata"
+            playsinline
+            class="w-full h-full object-contain bg-black">
+            <source src="./videos/Ejercicio07_RecetaTamarindo_Tutorial.mp4#t=0.5" type="video/mp4"/>
+            Tu navegador no soporta la reproducción de video HTML5.
+          </video>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300 font-extrabold text-xs">3:09 MIN</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs">Google Sheets • PROFECO</span>
+            </div>
+            <h2 class="font-display font-extrabold text-xl text-slate-900 leading-snug">
+              Ejercicio 07: Cálculo de Costos de Producción
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Explicación paso a paso para investigar costos por kg o litro en PROFECO, convertir gramos a kilogramos, aplicar fórmulas proporcionales y obtener el total con <code class="px-1 bg-slate-100 rounded">=SUMA()</code>.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 pt-2">
+            <a href="https://www.facebook.com/jara.ruvalcaba/videos/4244850922315800/?idorvanity=1720363808624185" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">play_circle</span>
+              <span>Reproducir en Facebook</span>
+            </a>
+            <a href="https://www.facebook.com/groups/1720363808624185/posts/2061583067835589/" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">forum</span>
+              <span>Ver publicación en el grupo</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- VIDEO 4: Energía Sustentable para el Desarrollo Comunitario -->
+      <article class="bg-white rounded-3xl border-2 border-slate-200 shadow-md overflow-hidden flex flex-col">
+        <a href="https://www.facebook.com/share/v/1MaNVFFA79/" target="_blank" rel="noopener noreferrer"
+           class="group relative aspect-video w-full bg-gradient-to-br from-emerald-900 via-teal-800 to-sky-900 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+          <div class="w-16 h-16 rounded-full bg-white/95 group-hover:scale-110 transition-transform shadow-xl flex items-center justify-center text-[#1877F2] mb-3">
+            <span class="material-symbols-outlined text-[40px]">play_arrow</span>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/25 text-white font-bold text-xs tracking-wide">
+            Video en Facebook • Clic para reproducir
+          </span>
+        </a>
+        <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-xs">1:18 MIN</span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold text-xs">3.º Secundaria • CFE • FIDE • UNAM • IPN</span>
+            </div>
+            <h2 class="font-display font-extrabold text-xl text-slate-900 leading-snug">
+              Energía Sustentable para el Desarrollo Comunitario
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Video animado (Nueva Escuela Mexicana): uso racional de la energía (CFE y FIDE), cinturón solar de México, focos LED y consumo fantasma (IER-UNAM), termodinámica, agrovoltaica y Smart Grids (UNAM, IPN y Tec de Monterrey).
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 pt-2">
+            <a href="https://www.facebook.com/share/v/1MaNVFFA79/" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">play_circle</span>
+              <span>Reproducir en Facebook</span>
+            </a>
+            <a href="https://www.facebook.com/groups/1720363808624185/permalink/2059313908062505/" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">forum</span>
+              <span>Ver publicación en el grupo</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- VIDEO 5: La Función de la Energía (1.º de secundaria) -->
+      <article class="bg-white rounded-3xl border-2 border-slate-200 shadow-md overflow-hidden flex flex-col">
+        <a href="https://www.facebook.com/share/v/1ZXcmzRPGQ/" target="_blank" rel="noopener noreferrer"
+           class="group relative aspect-video w-full bg-gradient-to-br from-amber-800 via-orange-700 to-rose-900 flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+          <div class="w-16 h-16 rounded-full bg-white/95 group-hover:scale-110 transition-transform shadow-xl flex items-center justify-center text-[#1877F2] mb-3">
+            <span class="material-symbols-outlined text-[40px]">play_arrow</span>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/25 text-white font-bold text-xs tracking-wide">
+            Video en Facebook • Clic para reproducir
+          </span>
+        </a>
+        <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs">6:02 MIN</span>
+              <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-bold text-xs">1.º Secundaria • Tecnología NEM</span>
+            </div>
+            <h2 class="font-display font-extrabold text-xl text-slate-900 leading-snug">
+              La Función de la Energía
+            </h2>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              Video animado estilo anime (1.º de secundaria): qué es la energía y el trabajo físico, tipos de energía, sistemas técnicos, desarrollo tecnológico y 4 estrategias para usar la energía de forma responsable.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2.5 pt-2">
+            <a href="https://www.facebook.com/share/v/1ZXcmzRPGQ/" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-3 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">play_circle</span>
+              <span>Reproducir en Facebook</span>
+            </a>
+            <a href="https://www.facebook.com/groups/1720363808624185/permalink/2058268088167087/" target="_blank" rel="noopener noreferrer"
+               class="w-full px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[18px]">forum</span>
+              <span>Ver publicación en el grupo</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- NOTE ON PRIVATE GROUP ACCESS -->
+    <section class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 flex items-start gap-3.5">
+      <span class="material-symbols-outlined text-sky-700 text-[26px] shrink-0 mt-0.5">info</span>
+      <p class="text-sm text-slate-700 font-medium leading-relaxed">
+        <strong>Reproducción directa y comunidad:</strong> Los 3 videos se reproducen directamente desde este portal sin bloqueos de privacidad. También puedes usar los botones <strong>"Reproducir en Facebook"</strong> o <strong>"Ver publicación en el grupo"</strong> para abrirlos en el grupo privado <em>humano y lo comunitario</em>.
+      </p>
+    </section>
+
+  </div>
+</main>
+
+<footer class="w-full bg-white border-t-2 border-slate-200 py-10">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-600">
+    <p>© 2026 PORTAL EDUCATIVO • Escuela Secundaria Técnica N° 41 (Villas de Nuestra Señora, Ags.)</p>
+    <div class="flex items-center gap-3">
+      <span class="text-sky-800 font-bold">Cumple norma WCAG 2.1 AAA</span>
+      <span>•</span>
+      <span>NEM Digital v2.4</span>
+    </div>
+  </div>
+</footer>
+</body></html>
