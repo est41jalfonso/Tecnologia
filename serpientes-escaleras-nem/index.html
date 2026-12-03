@@ -52,8 +52,33 @@
         <div class="board-stage" id="boardStage">
           <div class="board-grid" id="boardGrid"></div>
           <svg class="board-overlay" id="boardOverlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div class="token token-p1" id="tokenP1" title="Jugador 1"><span>🚀</span></div>
-          <div class="token token-p2" id="tokenP2" title="Jugador 2"><span>⭐</span></div>
+          <div class="token token-p1" id="tokenP1" title="Jugador 1 (Rey Azul)">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <defs>
+                <linearGradient id="p1Grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+                <linearGradient id="gold1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+              </defs>
+              <ellipse cx="32" cy="56" rx="18" ry="4.5" fill="rgba(15,23,42,0.28)"/>
+              <path d="M29 7h6v5h5v5h-5v4h-6v-4h-5v-5h5z" fill="url(#gold1)" stroke="#78350f" stroke-width="1.5"/>
+              <path d="M21 22c0-4 22-4 22 0l-3 18c2 5 5 8 7 12H17c2-4 5-7 7-12z" fill="url(#p1Grad)" stroke="#eff6ff" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="15" y="50" width="34" height="6" rx="3" fill="url(#gold1)" stroke="#1e3a8a" stroke-width="1.5"/>
+              <text x="32" y="42" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">J1</text>
+            </svg>
+          </div>
+          <div class="token token-p2" id="tokenP2" title="Jugador 2 (Reina Coral)">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <defs>
+                <linearGradient id="p2Grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="55%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></linearGradient>
+                <linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+              </defs>
+              <ellipse cx="32" cy="56" rx="18" ry="4.5" fill="rgba(15,23,42,0.28)"/>
+              <path d="M18 17l7 7 7-11 7 11 7-7-3 11H21z" fill="url(#gold2)" stroke="#881337" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="18" cy="15" r="2.5" fill="#fef08a"/><circle cx="32" cy="11" r="3" fill="#fef08a"/><circle cx="46" cy="15" r="2.5" fill="#fef08a"/>
+              <path d="M22 28h20l-2 13c2 5 5 8 7 11H17c2-3 5-6 7-11z" fill="url(#p2Grad)" stroke="#fff1f2" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="15" y="50" width="34" height="6" rx="3" fill="url(#gold2)" stroke="#881337" stroke-width="1.5"/>
+              <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">J2</text>
+            </svg>
+          </div>
         </div>
       </section>
 
@@ -67,7 +92,9 @@
           </div>
 
           <div class="player-box active" id="cardP1">
-            <div class="player-avatar p1">🚀</div>
+            <div class="player-avatar p1" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="26" height="26"><path d="M29 7h6v5h5v5h-5v4h-6v-4h-5v-5h5z" fill="#fde047"/><path d="M21 22c0-4 22-4 22 0l-3 18c2 5 5 8 7 12H17c2-4 5-7 7-12z" fill="#ffffff"/><rect x="15" y="50" width="34" height="6" rx="3" fill="#fde047"/></svg>
+            </div>
             <div class="player-info">
               <strong id="nameP1">Jugador 1</strong>
               <span id="metaP1">Casilla 1 · 0 pts</span>
@@ -76,7 +103,9 @@
           </div>
 
           <div class="player-box" id="cardP2">
-            <div class="player-avatar p2">⭐</div>
+            <div class="player-avatar p2" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="26" height="26"><path d="M18 17l7 7 7-11 7 11 7-7-3 11H21z" fill="#fde047"/><path d="M22 28h20l-2 13c2 5 5 8 7 11H17c2-3 5-6 7-11z" fill="#ffffff"/><rect x="15" y="50" width="34" height="6" rx="3" fill="#fde047"/></svg>
+            </div>
             <div class="player-info">
               <strong id="nameP2">Jugador 2</strong>
               <span id="metaP2">Casilla 1 · 0 pts</span>
@@ -90,8 +119,8 @@
           <div class="card-head">
             <h2>🎲 Dados Virtuales</h2>
             <div class="dice-count-switch" role="group" aria-label="Cantidad de dados">
-              <button type="button" id="btnOneDie" class="die-mode-btn active">1 Dado</button>
-              <button type="button" id="btnTwoDice" class="die-mode-btn">2 Dados</button>
+              <button type="button" id="btnOneDie" class="die-mode-btn">1 Dado</button>
+              <button type="button" id="btnTwoDice" class="die-mode-btn active">2 Dados</button>
             </div>
           </div>
 
@@ -105,7 +134,7 @@
               <span class="pip"></span><span class="pip"></span><span class="pip"></span>
               <span class="pip"></span><span class="pip"></span><span class="pip"></span>
             </div>
-            <div class="die-cube hidden" id="die2" data-value="4">
+            <div class="die-cube" id="die2" data-value="4">
               <span class="pip"></span><span class="pip"></span><span class="pip"></span>
               <span class="pip"></span><span class="pip"></span><span class="pip"></span>
               <span class="pip"></span><span class="pip"></span><span class="pip"></span>

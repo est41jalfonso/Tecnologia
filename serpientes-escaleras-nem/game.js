@@ -3,11 +3,11 @@
   const SEC_DB_URL = 'https://script.google.com/macros/s/AKfycbz3BqG3ZjnbU82z1VC2jw4ZMQVWs5Fmudb_0y0dPQ7Frr5_91CRnLtCHjSBFypCp30d/exec';
   const $ = (id) => document.getElementById(id);
 
-  // Estado de la partida en parejas
+  // Estado de la partida en parejas (2 dados por defecto)
   const state = {
     isPractice: false,
     group: '',
-    diceCount: 1,
+    diceCount: 2,
     soundEnabled: true,
     isRolling: false,
     activePlayerIdx: 0,
