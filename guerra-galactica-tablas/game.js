@@ -2223,10 +2223,43 @@
     player.targetX = touch.clientX - rect.left;
   }, { passive: false });
 
+  function updateExitButtonsForMode() {
+    const isPractice = Boolean(state.isPracticeMode);
+    if (btnExitSave) {
+      btnExitSave.textContent = isPractice ? '🚪 Salir sin guardar' : '🚪 Salir y Guardar';
+      btnExitSave.title = isPractice
+        ? 'Salir del modo prueba sin guardar registro'
+        : 'Terminar partida y guardar calificación';
+    }
+    if (btnExitFromPause) {
+      btnExitFromPause.textContent = isPractice ? '🚪 Salir sin guardar' : '🚪 Salir y Guardar Calificación';
+    }
+    if (btnExitFromLevelUp) {
+      btnExitFromLevelUp.textContent = isPractice ? '🚪 Salir sin guardar' : '🚪 Salir y Guardar';
+    }
+    const pauseSubtitle = modalPause ? modalPause.querySelector('.modal-subtitle') : null;
+    if (pauseSubtitle) {
+      pauseSubtitle.textContent = isPractice
+        ? 'Estás en Modo Prueba: puedes reanudar, reiniciar o salir sin guardar para iniciar una misión oficial.'
+        : 'Toma un respiro o finaliza tu partida para registrar tu avance.';
+    }
+  }
+
+  function exitPracticeWithoutSaving() {
+    state.isPracticeMode = false;
+    state.currentStudent = null;
+    state.mode = 'START';
+    hideAllModals();
+    elPilot.textContent = '👤 Sin piloto';
+    setStartModeTab('mission');
+    modalStart.classList.remove('hidden');
+  }
+
   function pauseGame() {
     if (state.mode !== 'PLAYING') return;
     state.pauseStartTime = performance.now();
     state.mode = 'PAUSED';
+    updateExitButtonsForMode();
     modalPause.classList.remove('hidden');
   }
 
@@ -2266,6 +2299,7 @@
     state.isPracticeMode = true;
     state.currentStudent = { no: 0, name: 'Zona de Pruebas (Sin registro)' };
     elPilot.textContent = '🧪 Zona de Pruebas (Sin registro)';
+    updateExitButtonsForMode();
     showSecAuthError('');
     window.spaceAudio.init();
     if (withFullscreen && !document.fullscreenElement) {
@@ -2296,6 +2330,7 @@
     }
     state.isPracticeMode = false;
     if (!ensureStudentSelected()) return;
+    updateExitButtonsForMode();
     window.spaceAudio.init();
     startLevel(state.selectedStartLevel, true);
   });
@@ -2314,6 +2349,7 @@
     }
     state.isPracticeMode = false;
     if (!ensureStudentSelected()) return;
+    updateExitButtonsForMode();
     window.spaceAudio.init();
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
@@ -2322,10 +2358,20 @@
   });
 
   btnNextLevel.addEventListener('click', () => startLevel(state.levelIndex + 1, false));
-  btnExitFromLevelUp.addEventListener('click', () => finishAndRecord('VOLUNTARY_EXIT'));
+  btnExitFromLevelUp.addEventListener('click', () => {
+    if (state.isPracticeMode) {
+      exitPracticeWithoutSaving();
+      return;
+    }
+    finishAndRecord('VOLUNTARY_EXIT');
+  });
 
   btnExitSave.addEventListener('click', () => {
     if (state.mode === 'START') return;
+    if (state.isPracticeMode) {
+      exitPracticeWithoutSaving();
+      return;
+    }
     finishAndRecord('VOLUNTARY_EXIT');
   });
 
@@ -2335,7 +2381,13 @@
   });
 
   btnResume.addEventListener('click', resumeGame);
-  btnExitFromPause.addEventListener('click', () => finishAndRecord('VOLUNTARY_EXIT'));
+  btnExitFromPause.addEventListener('click', () => {
+    if (state.isPracticeMode) {
+      exitPracticeWithoutSaving();
+      return;
+    }
+    finishAndRecord('VOLUNTARY_EXIT');
+  });
   btnRestartFromPause.addEventListener('click', () => startLevel(0, true));
 
   btnRetryLevel.addEventListener('click', () => {
