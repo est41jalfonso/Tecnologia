@@ -1390,7 +1390,9 @@
     const isVictory = reason === 'VICTORY';
     const isVoluntary = reason === 'VOLUNTARY_EXIT';
 
-    document.getElementById('goBadge').textContent = isVictory
+    document.getElementById('goBadge').textContent = state.isPracticeMode
+      ? '🧪 ZONA DE PRUEBAS • SIN REGISTRO'
+      : isVictory
       ? 'MISIÓN GALÁCTICA CUMPLIDA'
       : isVoluntary
       ? 'PARTIDA FINALIZADA POR EL ALUMNO'
@@ -1454,6 +1456,48 @@
 
   async function sendReportToSheet(report) {
     const syncEl = document.getElementById('goSyncStatus');
+
+    if (isSecundaria) {
+      syncEl.className = 'sync-status';
+      syncEl.textContent = '📡 Guardando récord y avance formativo en Base Maestra EST 41...';
+      try {
+        const totalAtt = Number(report.totalAttempts) || 0;
+        const accPct = totalAtt > 0 ? Math.round(((Number(report.correctHits) || 0) / totalAtt) * 100) : 0;
+        await fetch(SEC_DB_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'game_record',
+            date: report.date,
+            time: report.time,
+            group: (state.currentStudent && state.currentStudent.group) || '',
+            studentNo: report.studentNo,
+            studentName: report.studentName,
+            gameId: 'guerra-galactica',
+            gameName: 'Guerra Galáctica de las Tablas',
+            mission: report.levelReached || 'Misión',
+            score: Number(report.score) || 0,
+            grade: Number(report.overallGrade) || 0,
+            accuracy: accPct,
+            details: {
+              avgTime: report.avgTime,
+              correctHits: report.correctHits,
+              errorCount: report.errorCount,
+              totalAttempts: report.totalAttempts,
+              summary: report.details || ''
+            }
+          }),
+        });
+        syncEl.className = 'sync-status ok';
+        syncEl.textContent = '✅ Récord y avance guardados en la Base de Datos Maestra EST 41.';
+      } catch {
+        syncEl.className = 'sync-status warn';
+        syncEl.textContent = '⚠ No se pudo conectar con la Base Maestra. Usa "📥 Descargar CSV" para guardar el respaldo.';
+      }
+      return;
+    }
+
     const url = ((localStorage.getItem(STORAGE_SCRIPT_KEY) || '').trim()) || DEFAULT_PRIMARIA_SCRIPT_URL;
 
     if (!url) {
@@ -2196,10 +2240,60 @@
     modalPause.classList.add('hidden');
   }
 
-  // Botones UI
+  // Botones UI y Selector de Modalidad (Misión vs Zona de Pruebas)
   const btnPracticeMode = document.getElementById('btnPracticeMode');
+  const btnPracticeStartDirect = document.getElementById('btnPracticeStartDirect');
+  const tabModeMission = document.getElementById('tabModeMission');
+  const tabModePractice = document.getElementById('tabModePractice');
+  const panelModeMission = document.getElementById('panelModeMission');
+  const panelModePractice = document.getElementById('panelModePractice');
+  let selectedStartMode = 'mission';
+
+  function setStartModeTab(mode) {
+    selectedStartMode = mode === 'practice' ? 'practice' : 'mission';
+    const isPractice = selectedStartMode === 'practice';
+    if (tabModeMission) tabModeMission.setAttribute('aria-selected', String(!isPractice));
+    if (tabModePractice) tabModePractice.setAttribute('aria-selected', String(isPractice));
+    if (panelModeMission) panelModeMission.hidden = isPractice;
+    if (panelModePractice) panelModePractice.hidden = !isPractice;
+    if (btnStartGame) {
+      btnStartGame.textContent = isPractice ? '🧪 Iniciar Prueba Libre' : '🚀 Iniciar Misión';
+    }
+    showSecAuthError('');
+  }
+
+  function launchPracticeSession(withFullscreen = false) {
+    state.isPracticeMode = true;
+    state.currentStudent = { no: 0, name: 'Zona de Pruebas (Sin registro)' };
+    elPilot.textContent = '🧪 Zona de Pruebas (Sin registro)';
+    showSecAuthError('');
+    window.spaceAudio.init();
+    if (withFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    startLevel(state.selectedStartLevel, true);
+  }
+
+  if (tabModeMission && tabModePractice) {
+    tabModeMission.addEventListener('click', () => setStartModeTab('mission'));
+    tabModePractice.addEventListener('click', () => setStartModeTab('practice'));
+    [tabModeMission, tabModePractice].forEach((tab) => {
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          const next = tab === tabModeMission ? tabModePractice : tabModeMission;
+          setStartModeTab(next === tabModePractice ? 'practice' : 'mission');
+          next.focus();
+        }
+      });
+    });
+  }
 
   btnStartGame.addEventListener('click', () => {
+    if (selectedStartMode === 'practice') {
+      launchPracticeSession(false);
+      return;
+    }
     state.isPracticeMode = false;
     if (!ensureStudentSelected()) return;
     window.spaceAudio.init();
@@ -2207,17 +2301,17 @@
   });
 
   if (btnPracticeMode) {
-    btnPracticeMode.addEventListener('click', () => {
-      state.isPracticeMode = true;
-      state.currentStudent = { no: 0, name: 'Modo Prueba (Sin registro)' };
-      elPilot.textContent = '🧪 Modo Prueba (Sin registro)';
-      showSecAuthError('');
-      window.spaceAudio.init();
-      startLevel(state.selectedStartLevel, true);
-    });
+    btnPracticeMode.addEventListener('click', () => launchPracticeSession(false));
+  }
+  if (btnPracticeStartDirect) {
+    btnPracticeStartDirect.addEventListener('click', () => launchPracticeSession(false));
   }
 
   btnStartFullscreen.addEventListener('click', () => {
+    if (selectedStartMode === 'practice') {
+      launchPracticeSession(true);
+      return;
+    }
     state.isPracticeMode = false;
     if (!ensureStudentSelected()) return;
     window.spaceAudio.init();

@@ -107,25 +107,47 @@
           Selecciona tu nombre de la lista del grupo, elige el nivel y registra tu calificación en cada tabla de multiplicar.
         </p>
 
-        <div class="student-picker-box">
-          <div id="secGroupWrapper" style="display:none; margin-bottom:0.65rem;">
-            <label for="secGroupSelect" class="telemetry-label">1. SELECCIONA TU GRUPO (EST 41)</label>
-            <select id="secGroupSelect" class="student-select">
-              <option value="">-- Elige tu grupo --</option>
-              <option value="1A">1° A</option>
-              <option value="1B">1° B</option>
-              <option value="2B">2° B</option>
-              <option value="3C">3° C</option>
+        <div class="mode-tablist" role="tablist" aria-label="Modalidad de juego">
+          <button type="button" role="tab" id="tabModeMission" class="mode-tab" aria-selected="true">🚀 Modo Misión (Con registro)</button>
+          <button type="button" role="tab" id="tabModePractice" class="mode-tab" aria-selected="false">🧪 Zona de Pruebas (Sin registro)</button>
+        </div>
+
+        <div id="panelModeMission" role="tabpanel" aria-labelledby="tabModeMission">
+          <div class="student-picker-box">
+            <div id="secGroupWrapper" style="display:none; margin-bottom:0.65rem;">
+              <label for="secGroupSelect" class="telemetry-label">1. SELECCIONA TU GRUPO (EST 41)</label>
+              <select id="secGroupSelect" class="student-select">
+                <option value="">-- Elige tu grupo --</option>
+                <option value="1A">1° A</option>
+                <option value="1B">1° B</option>
+                <option value="2B">2° B</option>
+                <option value="3C">3° C</option>
+              </select>
+            </div>
+            <label for="studentSelect" class="telemetry-label">SELECCIONA TU NOMBRE (LISTA DE ASISTENCIA)</label>
+            <select id="studentSelect" class="student-select">
+              <option value="">Cargando lista de alumnos...</option>
             </select>
+            <div id="secPasswordWrapper" style="display:none; margin-top:0.65rem;">
+              <label for="secPasswordInput" class="telemetry-label">3. CONTRASEÑA (TU CLAVE CORTA)</label>
+              <input id="secPasswordInput" type="password" class="student-select" placeholder="Ej. ARP1A01" autocomplete="off" style="text-transform:uppercase;" />
+              <div id="secAuthError" style="display:none; color:#fca5a5; font-size:0.78rem; font-weight:700; margin-top:0.35rem;"></div>
+            </div>
           </div>
-          <label for="studentSelect" class="telemetry-label">SELECCIONA TU NOMBRE (LISTA DE ASISTENCIA)</label>
-          <select id="studentSelect" class="student-select">
-            <option value="">Cargando lista de alumnos...</option>
-          </select>
-          <div id="secPasswordWrapper" style="display:none; margin-top:0.65rem;">
-            <label for="secPasswordInput" class="telemetry-label">3. CONTRASEÑA (TU CLAVE CORTA)</label>
-            <input id="secPasswordInput" type="password" class="student-select" placeholder="Ej. ARP1A01" autocomplete="off" style="text-transform:uppercase;" />
-            <div id="secAuthError" style="display:none; color:#fca5a5; font-size:0.78rem; font-weight:700; margin-top:0.35rem;"></div>
+        </div>
+
+        <div id="panelModePractice" role="tabpanel" aria-labelledby="tabModePractice" hidden>
+          <div class="practice-zone-box">
+            <div class="practice-zone-head">
+              <strong>🧪 Zona de Pruebas Libre</strong>
+              <span class="practice-pill">Sin registro en misiones</span>
+            </div>
+            <p>
+              Practica libremente cualquier tabla de multiplicar, suma, resta o división sin ingresar contraseña y sin iniciar un registro oficial en tu historial ni en la base de datos.
+            </p>
+            <button id="btnPracticeStartDirect" class="btn-secondary-sci" type="button" style="width:100%;margin-top:0.6rem;">
+              🧪 Iniciar Prueba Libre ahora
+            </button>
           </div>
         </div>
 

@@ -847,6 +847,21 @@
           <div id="opportunitiesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
         </article>
 
+        <!-- Formative Progress in Educational Games -->
+        <article id="gamesProgressSection" class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-6 space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                <span class="material-symbols-outlined text-indigo-600">sports_esports</span>
+                Avance Formativo en Videojuegos Educativos
+              </h3>
+              <p class="text-xs text-slate-600">Seguimiento de progreso desde el puntaje inicial hasta el récord actual (evaluación formativa basada en evolución y constancia)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200 text-xs font-bold">Base Maestra en Vivo</span>
+          </div>
+          <div id="gamesProgressGrid"></div>
+        </article>
+
         <!-- Detailed Breakdown -->
         <article class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm p-6 space-y-5">
           <div class="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
@@ -920,6 +935,7 @@ async function fetchMasterDbSnapshot(groupCode){
     if(!resp.ok)return null;
     const data=await resp.json();
     if(data&&data.ok&&data.snap&&data.snap.studentsByN&&Object.keys(data.snap.studentsByN).length){
+      data.snap.gamesProgress=data.gamesProgress||{};
       return data.snap;
     }
     return null;
@@ -1190,6 +1206,15 @@ function setLiveSyncBadge(ok,msg){
   }
 }
 
+function getStudentGamesProgress(snap,stu){
+  if(!snap||!snap.gamesProgress||!stu)return [];
+  const normStu=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+  const byN=snap.gamesProgress[String(stu.n)];
+  if(Array.isArray(byN)&&byN.length)return byN;
+  const byName=snap.gamesProgress[normStu(stu.name)];
+  return Array.isArray(byName)?byName:[];
+}
+
 async function applyLiveRecordForStudent(force=false){
   if(!currentGroup||!currentStudent)return;
   try{
@@ -1214,7 +1239,8 @@ async function applyLiveRecordForStudent(force=false){
         status:calcSt,
         attendance:liveStu.attendance,
         weeklyAttendance:liveStu.weeklyAttendance,
-        projects:liveStu.projects||currentRecord.projects
+        projects:liveStu.projects||currentRecord.projects,
+        gamesProgress:getStudentGamesProgress(snap,currentStudent)
       };
     }
     const hora=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -1539,6 +1565,7 @@ function renderReport(){
   renderStudent(g,r,avg,standing);
   renderRubric(g,r);
   renderOpportunities(g,r);
+  renderGamesProgress(r);
   renderDetails(g,r);
   renderPrintSheet();
   $('report').classList.remove('hidden');
@@ -1881,6 +1908,73 @@ function buildPrintAttendanceSvg(g,r){
     '</div>';
 }
 
+function renderGamesProgress(r){
+  const host=$('gamesProgressGrid');
+  if(!host)return;
+  const list=Array.isArray(r&&r.gamesProgress)?r.gamesProgress:[];
+  if(!list.length){
+    host.innerHTML='<div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 font-medium">Aún no hay misiones oficiales registradas en videojuegos para este alumno. Al completar misiones en <strong>Guerra Galáctica</strong>, <strong>KeyStrike</strong>, <strong>TechPairs</strong> u <strong>OrtografíaQuest</strong>, aquí aparecerá su puntaje inicial, récord y avance formativo.</div>';
+    return;
+  }
+  const badgeColor=(lvl)=>{
+    if(lvl==='Progreso destacado')return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    if(lvl==='Avance constante')return 'bg-sky-50 text-sky-800 border-sky-200';
+    if(lvl==='Práctica continua'||lvl==='En desarrollo')return 'bg-amber-50 text-amber-800 border-amber-200';
+    return 'bg-slate-100 text-slate-700 border-slate-200';
+  };
+  host.innerHTML='<div tabindex="0" role="region" aria-label="Avance formativo en videojuegos" class="overflow-x-auto">'+
+    '<table class="w-full text-left border-collapse text-xs">'+
+      '<thead><tr class="border-b-2 border-slate-200 text-slate-600 uppercase text-[11px]">'+
+        '<th class="py-2 pr-3 font-extrabold">Videojuego</th>'+
+        '<th class="py-2 px-2 font-extrabold text-right">Sesiones</th>'+
+        '<th class="py-2 px-2 font-extrabold text-right">Puntaje Inicial</th>'+
+        '<th class="py-2 px-2 font-extrabold text-right">Último Puntaje</th>'+
+        '<th class="py-2 px-2 font-extrabold text-right">Récord</th>'+
+        '<th class="py-2 px-2 font-extrabold text-right">Evolución</th>'+
+        '<th class="py-2 pl-2 font-extrabold">Nivel Formativo</th>'+
+      '</tr></thead>'+
+      '<tbody class="divide-y divide-slate-100">'+
+      list.map(gp=>{
+        const delta=Number(gp.delta)||0;
+        const deltaTxt=(delta>0?'+':'')+delta.toLocaleString('es-MX')+' pts';
+        const deltaCls=delta>0?'text-emerald-700 font-extrabold':(delta<0?'text-amber-700 font-bold':'text-slate-600 font-semibold');
+        return '<tr>'+
+          '<th scope="row" class="py-2.5 pr-3 font-bold text-slate-900">'+esc(gp.gameName||gp.gameId)+'<span class="block text-[11px] font-normal text-slate-500">'+esc(gp.lastMission||'')+'</span></th>'+
+          '<td class="py-2.5 px-2 text-right font-bold text-slate-800">'+(Number(gp.sessions)||0)+'</td>'+
+          '<td class="py-2.5 px-2 text-right font-mono text-slate-700">'+(Number(gp.initialScore)||0).toLocaleString('es-MX')+'</td>'+
+          '<td class="py-2.5 px-2 text-right font-mono font-bold text-slate-900">'+(Number(gp.lastScore)||0).toLocaleString('es-MX')+'</td>'+
+          '<td class="py-2.5 px-2 text-right font-mono font-extrabold text-indigo-700">'+(Number(gp.bestScore)||0).toLocaleString('es-MX')+'</td>'+
+          '<td class="py-2.5 px-2 text-right font-mono '+deltaCls+'">'+deltaTxt+'</td>'+
+          '<td class="py-2.5 pl-2"><span class="inline-flex px-2 py-0.5 rounded-full border text-[11px] font-bold '+badgeColor(gp.progressLevel)+'">'+esc(gp.progressLevel||'Inicio')+'</span></td>'+
+        '</tr>';
+      }).join('')+
+      '</tbody>'+
+    '</table>'+
+  '</div>';
+}
+
+function buildPrintGamesProgressHtml(r){
+  const list=Array.isArray(r&&r.gamesProgress)?r.gamesProgress:[];
+  if(!list.length)return '';
+  const rows=list.map(gp=>{
+    const delta=Number(gp.delta)||0;
+    const deltaTxt=(delta>0?'+':'')+delta.toLocaleString('es-MX');
+    return '<tr>'+
+      '<td><strong>'+esc(gp.gameName||gp.gameId)+'</strong></td>'+
+      '<td class="num">'+(Number(gp.sessions)||0)+'</td>'+
+      '<td class="num">'+(Number(gp.initialScore)||0).toLocaleString('es-MX')+'</td>'+
+      '<td class="num">'+(Number(gp.lastScore)||0).toLocaleString('es-MX')+'</td>'+
+      '<td class="num">'+(Number(gp.bestScore)||0).toLocaleString('es-MX')+'</td>'+
+      '<td class="num">'+deltaTxt+'</td>'+
+      '<td>'+esc(gp.progressLevel||'Inicio')+'</td>'+
+    '</tr>';
+  }).join('');
+  return '<div class="ps-card">'+
+    '<div class="ps-card-title">Avance Formativo en Videojuegos Educativos <span>Evaluación continua del progreso (sin corte fijo)</span></div>'+
+    '<table class="ps-table"><thead><tr><th>Videojuego</th><th class="num">Sesiones</th><th class="num">Inicial</th><th class="num">Último</th><th class="num">Récord</th><th class="num">Evolución</th><th>Avance</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '</div>';
+}
+
 function renderPrintSheetFor(g,r,stu){
   const m=g.metrics,avg=studentComposite(r,g),standing=classify(avg,g);
   const {fecha,hora}=formatPrintTimestamp(new Date());
@@ -2018,6 +2112,8 @@ function renderPrintSheetFor(g,r,stu){
         (compRows.length?'<table class="ps-table" style="margin-top:5px;"><tbody>'+compRows.map(x=>'<tr><td>'+esc(x[0])+'</td><td class="num">'+esc(x[1])+'</td></tr>').join('')+'</tbody></table>':'')+
       '</div>'+
     '</div>'+
+
+    buildPrintGamesProgressHtml(r)+
 
     '<div class="ps-footer">'+
       '<div><strong>Nota:</strong> Estos resultados son informativos y se van actualizando conforme se va avanzando en el trimestre. Válido para la fecha en el que fue consultado (<strong>'+esc(fecha)+' · '+esc(hora)+'</strong>).</div>'+
@@ -2274,7 +2370,8 @@ async function generateReportsToDrive(wholeGroup){
         ...vaultRec,
         ...liveStu,
         traits:liveStu.traits||vaultRec.traits||{},
-        projects:liveStu.projects||vaultRec.projects
+        projects:liveStu.projects||vaultRec.projects,
+        gamesProgress:getStudentGamesProgress(snap,stu)
       };
       const safeName=String(stu.name||'Alumno').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
       return {

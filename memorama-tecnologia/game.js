@@ -231,6 +231,27 @@
             gameName: 'TechPairs EST 41',
             theme: 'light'
           });
+          const nowTp = new Date();
+          fetch(SEC_DB_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'game_record',
+              date: nowTp.toLocaleDateString('es-MX'),
+              time: nowTp.toLocaleTimeString('es-MX'),
+              group: currentStudent.group || '',
+              studentNo: currentStudent.n || currentStudent.no || '',
+              studentName: currentStudent.name || '',
+              gameId: 'techpairs',
+              gameName: 'TechPairs EST 41',
+              mission: ($('modeSelect') && $('modeSelect').options[$('modeSelect').selectedIndex]?.text) || 'Memorama Tecnológico',
+              score: Number(xp) || 0,
+              grade: calcGrade,
+              accuracy: acc,
+              details: { attempts: attempts, totalPairs: totalPairs, seconds: timerSeconds }
+            })
+          }).catch(() => {});
         }
         $('winSummary').textContent = `Completaste ${totalPairs} pares en ${attempts} intentos (${acc}% de precisión) y un tiempo de ${formatTime(timerSeconds)}.`;
         setTimeout(() => $('winModal').classList.remove('hidden'), 350);

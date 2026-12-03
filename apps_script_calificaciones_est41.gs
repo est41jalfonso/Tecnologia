@@ -15,9 +15,8 @@
 
 var TEACHER_TOKEN = 'poncho0312';
 
-// Opcional: pega aquí el ID de tu Google Sheet Maestro si deseas usar uno específico.
-// Si se deja vacío (''), `inicializarBaseDeDatosMaestra()` creará uno automáticamente y guardará su ID.
-var MASTER_DB_ID = '';
+// ID de la Base de Datos Maestra Unificada (Google Sheet).
+var MASTER_DB_ID = '13FxUF2A5k_5HVidK6UYL1_RQwD9YrrVlEJ0s-dROYag';
 
 var CACHE_TTL_SECONDS = 21600; // 6 horas en CacheService
 
@@ -47,8 +46,49 @@ var BOOKS = {
 var DB_SHEETS = {
   ALUMNOS: 'ALUMNOS_DB',
   GRUPOS: 'GRUPOS_META',
-  LOG: 'SINCRONIZACION_LOG'
+  LOG: 'SINCRONIZACION_LOG',
+  GAMES_HISTORIAL: 'VIDEOJUEGOS_HISTORIAL',
+  GAMES_PROGRESO: 'VIDEOJUEGOS_PROGRESO'
 };
+
+var GAMES_HISTORIAL_HEADERS = [
+  'id_registro',
+  'fecha',
+  'hora',
+  'grupo',
+  'no_lista',
+  'nombre',
+  'juego_id',
+  'juego_nombre',
+  'mision',
+  'puntaje',
+  'desempeno',
+  'precision',
+  'detalles_json',
+  'registrado_en'
+];
+
+var GAMES_PROGRESO_HEADERS = [
+  'clave_unica',
+  'grupo',
+  'no_lista',
+  'nombre',
+  'juego_id',
+  'juego_nombre',
+  'sesiones',
+  'puntaje_inicial',
+  'puntaje_ultimo',
+  'puntaje_record',
+  'puntaje_acumulado',
+  'tendencia_delta',
+  'desempeno_inicial',
+  'desempeno_ultimo',
+  'desempeno_mejor',
+  'nivel_avance',
+  'historial_puntajes_json',
+  'ultima_mision',
+  'actualizado_en'
+];
 
 var ALUMNOS_HEADERS = [
   'id_unico',
@@ -244,6 +284,8 @@ function inicializarBaseDeDatosMaestra() {
   ensureSheetWithHeaders_(ss, DB_SHEETS.ALUMNOS, ALUMNOS_HEADERS, '#0c4a6e');
   ensureSheetWithHeaders_(ss, DB_SHEETS.GRUPOS, GRUPOS_HEADERS, '#065f46');
   ensureSheetWithHeaders_(ss, DB_SHEETS.LOG, LOG_HEADERS, '#334155');
+  ensureSheetWithHeaders_(ss, DB_SHEETS.GAMES_HISTORIAL, GAMES_HISTORIAL_HEADERS, '#4338ca');
+  ensureSheetWithHeaders_(ss, DB_SHEETS.GAMES_PROGRESO, GAMES_PROGRESO_HEADERS, '#0f766e');
 
   Logger.log('Base de Datos Maestra lista. ID: ' + dbId);
   Logger.log('URL del libro maestro: ' + ss.getUrl());
@@ -992,6 +1034,225 @@ function buildGetResponse_(obj, callbackName) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function deriveFormativeProgressLevel_(sessions, initScore, lastScore, bestScore) {
+  if (sessions <= 1) return 'Inicio';
+  if (lastScore > initScore || bestScore > initScore) {
+    if (sessions >= 5 && (bestScore >= initScore * 1.25 || lastScore > initScore)) {
+      return 'Progreso destacado';
+    }
+    if (sessions >= 3) return 'Avance constante';
+    return 'En desarrollo';
+  }
+  if (sessions >= 3) return 'Práctica continua';
+  return 'En desarrollo';
+}
+
+function recordGameProgress_(payload) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var dbId = getMasterDbId_();
+    if (!dbId) dbId = inicializarBaseDeDatosMaestra().masterDbId;
+    var ss = SpreadsheetApp.openById(dbId);
+    var shHist = ensureSheetWithHeaders_(ss, DB_SHEETS.GAMES_HISTORIAL, GAMES_HISTORIAL_HEADERS, '#4338ca');
+    var shProg = ensureSheetWithHeaders_(ss, DB_SHEETS.GAMES_PROGRESO, GAMES_PROGRESO_HEADERS, '#0f766e');
+
+    var now = new Date();
+    var isoNow = now.toISOString();
+    var groupCode = String(payload.group || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    var studentNo = payload.studentNo !== undefined && payload.studentNo !== null && payload.studentNo !== '' ? Number(payload.studentNo) : '';
+    var studentName = String(payload.studentName || '').trim();
+    var gameId = String(payload.gameId || 'general').trim().toLowerCase();
+    var gameName = String(payload.gameName || gameId).trim();
+    var mission = String(payload.mission || payload.missionTitle || 'Misión').trim();
+    var score = Math.max(0, Number(payload.score) || 0);
+    var grade = Math.max(0, Math.min(10, Number(payload.grade) || 0));
+    var accuracy = payload.accuracy !== undefined && payload.accuracy !== null ? Number(payload.accuracy) : '';
+    var detailsStr = typeof payload.details === 'string' ? payload.details : JSON.stringify(payload.details || {});
+    var dateStr = String(payload.date || now.toLocaleDateString('es-MX'));
+    var timeStr = String(payload.time || now.toLocaleTimeString('es-MX'));
+
+    var regId = groupCode + '-' + (studentNo || '0') + '-' + gameId + '-' + now.getTime();
+    shHist.appendRow([
+      regId,
+      dateStr,
+      timeStr,
+      groupCode,
+      studentNo,
+      studentName,
+      gameId,
+      gameName,
+      mission,
+      score,
+      grade,
+      accuracy,
+      detailsStr,
+      isoNow
+    ]);
+
+    var uniqueKey = groupCode + '|' + (studentNo !== '' ? studentNo : normName_(studentName)) + '|' + gameId;
+    var lastRow = shProg.getLastRow();
+    var targetRowIdx = -1;
+    var existingRow = null;
+
+    if (lastRow >= 2) {
+      var keysRange = shProg.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (var i = 0; i < keysRange.length; i++) {
+        if (String(keysRange[i][0] || '') === uniqueKey) {
+          targetRowIdx = i + 2;
+          existingRow = shProg.getRange(targetRowIdx, 1, 1, GAMES_PROGRESO_HEADERS.length).getValues()[0];
+          break;
+        }
+      }
+    }
+
+    var histPoint = { fecha: dateStr, mision: mission, puntaje: score, desempeno: grade };
+    var rowData;
+    if (existingRow) {
+      var prevSessions = Number(existingRow[6]) || 0;
+      var initScore = Number(existingRow[7]);
+      if (!isFinite(initScore)) initScore = score;
+      var prevBestScore = Number(existingRow[9]) || 0;
+      var prevTotalScore = Number(existingRow[10]) || 0;
+      var initGrade = Number(existingRow[12]);
+      if (!isFinite(initGrade)) initGrade = grade;
+      var prevBestGrade = Number(existingRow[14]) || 0;
+
+      var sessions = prevSessions + 1;
+      var bestScore = Math.max(prevBestScore, score);
+      var totalScore = prevTotalScore + score;
+      var delta = score - initScore;
+      var bestGrade = Math.max(prevBestGrade, grade);
+      var levelLabel = deriveFormativeProgressLevel_(sessions, initScore, score, bestScore);
+
+      var histArr = [];
+      try {
+        histArr = JSON.parse(String(existingRow[16] || '[]'));
+        if (!Array.isArray(histArr)) histArr = [];
+      } catch (_) {
+        histArr = [];
+      }
+      histArr.push(histPoint);
+      if (histArr.length > 20) histArr = histArr.slice(histArr.length - 20);
+
+      rowData = [
+        uniqueKey,
+        groupCode,
+        studentNo !== '' ? studentNo : existingRow[2],
+        studentName || existingRow[3],
+        gameId,
+        gameName,
+        sessions,
+        initScore,
+        score,
+        bestScore,
+        totalScore,
+        delta,
+        initGrade,
+        grade,
+        bestGrade,
+        levelLabel,
+        JSON.stringify(histArr),
+        mission,
+        isoNow
+      ];
+      shProg.getRange(targetRowIdx, 1, 1, GAMES_PROGRESO_HEADERS.length).setValues([rowData]);
+    } else {
+      rowData = [
+        uniqueKey,
+        groupCode,
+        studentNo,
+        studentName,
+        gameId,
+        gameName,
+        1,
+        score,
+        score,
+        score,
+        score,
+        0,
+        grade,
+        grade,
+        grade,
+        'Inicio',
+        JSON.stringify([histPoint]),
+        mission,
+        isoNow
+      ];
+      shProg.appendRow(rowData);
+    }
+
+    if (groupCode) {
+      try {
+        CacheService.getScriptCache().remove('est41_games_' + groupCode);
+      } catch (_) {}
+    }
+
+    return {
+      ok: true,
+      gameId: gameId,
+      sessions: rowData[6],
+      initialScore: rowData[7],
+      lastScore: rowData[8],
+      bestScore: rowData[9],
+      delta: rowData[11],
+      progressLevel: rowData[15]
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function readGroupGamesProgress_(groupCode) {
+  var g = String(groupCode || '').toUpperCase().trim();
+  if (!g) return {};
+  try {
+    var cached = CacheService.getScriptCache().get('est41_games_' + g);
+    if (cached) return JSON.parse(cached);
+  } catch (_) {}
+
+  var dbId = getMasterDbId_();
+  if (!dbId) return {};
+  var ss = SpreadsheetApp.openById(dbId);
+  var sh = ss.getSheetByName(DB_SHEETS.GAMES_PROGRESO);
+  if (!sh || sh.getLastRow() < 2) return {};
+
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, GAMES_PROGRESO_HEADERS.length).getValues();
+  var byStudent = {};
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (String(r[1] || '').toUpperCase().trim() !== g) continue;
+    var nKey = r[2] !== '' && r[2] !== null ? String(Number(r[2])) : normName_(r[3]);
+    if (!byStudent[nKey]) byStudent[nKey] = [];
+    var hist = [];
+    try { hist = JSON.parse(String(r[16] || '[]')); } catch (_) {}
+    byStudent[nKey].push({
+      no: r[2] !== '' ? Number(r[2]) : null,
+      name: String(r[3] || ''),
+      gameId: String(r[4] || ''),
+      gameName: String(r[5] || ''),
+      sessions: Number(r[6]) || 0,
+      initialScore: Number(r[7]) || 0,
+      lastScore: Number(r[8]) || 0,
+      bestScore: Number(r[9]) || 0,
+      totalScore: Number(r[10]) || 0,
+      delta: Number(r[11]) || 0,
+      initialGrade: Number(r[12]) || 0,
+      lastGrade: Number(r[13]) || 0,
+      bestGrade: Number(r[14]) || 0,
+      progressLevel: String(r[15] || 'Inicio'),
+      history: Array.isArray(hist) ? hist : [],
+      lastMission: String(r[17] || ''),
+      updatedAt: String(r[18] || '')
+    });
+  }
+
+  try {
+    CacheService.getScriptCache().put('est41_games_' + g, JSON.stringify(byStudent), CACHE_TTL_SECONDS);
+  } catch (_) {}
+  return byStudent;
+}
+
 /**
  * Endpoint Web App (GET) rápido:
  * - ?action=ping -> Verifica disponibilidad
@@ -1027,6 +1288,14 @@ function doGet(e) {
     return buildGetResponse_({ ok: false, error: 'Especifica un grupo válido (1A, 1B, 2B, 3C).' }, callback);
   }
 
+  if (action === 'games_progress') {
+    return buildGetResponse_({
+      ok: true,
+      group: groupParam,
+      gamesProgress: readGroupGamesProgress_(groupParam)
+    }, callback);
+  }
+
   // 1. Intentar lectura ultrarrápida desde CacheService
   var snap = null;
   var source = 'cache';
@@ -1056,6 +1325,7 @@ function doGet(e) {
     if (!stu) {
       return buildGetResponse_({ ok: false, error: 'Alumno no encontrado en el grupo ' + groupParam }, callback);
     }
+    var grpGames = readGroupGamesProgress_(groupParam);
     return buildGetResponse_({
       ok: true,
       source: source,
@@ -1067,14 +1337,16 @@ function doGet(e) {
       groupAbsent: snap.groupAbsent,
       groupAverage: snap.groupAverage,
       groupSd: snap.groupSd,
-      student: stu
+      student: stu,
+      studentGamesProgress: grpGames[String(nParam)] || grpGames[normName_(stu.name)] || []
     }, callback);
   }
 
   return buildGetResponse_({
     ok: true,
     source: source,
-    snap: snap
+    snap: snap,
+    gamesProgress: readGroupGamesProgress_(groupParam)
   }, callback);
 }
 
@@ -1092,6 +1364,10 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
     var payload = JSON.parse(rawBody);
+    if (payload && payload.action === 'game_record') {
+      var gameRes = recordGameProgress_(payload);
+      return ContentService.createTextOutput(JSON.stringify(gameRes)).setMimeType(ContentService.MimeType.JSON);
+    }
     if (payload && payload.action === 'ortografia') {
       var dbIdOrto = getMasterDbId_();
       if (!dbIdOrto) dbIdOrto = inicializarBaseDeDatosMaestra().masterDbId;
@@ -1113,6 +1389,29 @@ function doPost(e) {
         Number(payload.totalQuestions) || 20,
         new Date().toISOString()
       ]);
+      var ortoTotal = Number(payload.totalQuestions) || 20;
+      var ortoHits = Number(payload.correctHits) || 0;
+      var ortoAcc = ortoTotal > 0 ? Math.round((ortoHits / ortoTotal) * 100) : 0;
+      var ortoScore = payload.score != null ? Number(payload.score) : Math.round((Number(payload.grade) || 0) * 100);
+      recordGameProgress_({
+        date: payload.date,
+        time: payload.time,
+        group: payload.group,
+        studentNo: payload.studentNo,
+        studentName: payload.studentName,
+        gameId: 'ortografia',
+        gameName: 'OrtografíaQuest',
+        mission: payload.missionTitle || 'Misión Ortografía',
+        score: ortoScore,
+        grade: Number(payload.grade) || 0,
+        accuracy: ortoAcc,
+        details: {
+          correctHits: ortoHits,
+          errorCount: Number(payload.errorCount) || 0,
+          timeoutCount: Number(payload.timeoutCount) || 0,
+          totalQuestions: ortoTotal
+        }
+      });
       return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
     }
     if (!payload || payload.token !== TEACHER_TOKEN) {

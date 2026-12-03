@@ -1137,6 +1137,29 @@
       localStorage.setItem(STORAGE_HISTORY, JSON.stringify(historyLog));
       updateStudentRecordBadge();
 
+      // Sincronización automática con la Base de Datos Maestra EST 41
+      const nowKs = new Date();
+      fetch(SEC_DB_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'game_record',
+          date: nowKs.toLocaleDateString('es-MX'),
+          time: nowKs.toLocaleTimeString('es-MX'),
+          group: settings.studentGroupKey || '',
+          studentNo: settings.studentListNum || (selectedStudentObj && selectedStudentObj.n) || '',
+          studentName: settings.studentName || '',
+          gameId: 'keystrike',
+          gameName: 'KeyStrike EST 41',
+          mission: record.missionTitle,
+          score: Number(finalScore) || 0,
+          grade: Number(gradeStr) || 0,
+          accuracy: Number(accuracy) || 0,
+          details: { wpm: wpm, percent: percentCompleted, approved: approved }
+        })
+      }).catch(() => {});
+
       // Sincronización opcional con Google Sheets (si el maestro configuró su Apps Script)
       if (settings.sheetsWebhook) {
         fetch(settings.sheetsWebhook, {

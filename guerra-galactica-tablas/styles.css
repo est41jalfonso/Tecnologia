@@ -1183,6 +1183,87 @@ body {
   box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
 }
 
+/* Selector de modalidad: Misión vs Zona de Pruebas */
+.mode-tablist {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  background: #f1f5f9;
+  padding: 0.3rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+.mode-tab {
+  position: relative;
+  padding: 0.6rem 0.75rem;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #475569;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.mode-tab:hover {
+  color: #0f172a;
+}
+
+.mode-tab[aria-selected="true"] {
+  background: #ffffff;
+  color: #0369a1;
+}
+
+.mode-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 12% 0;
+  border-block-end: 3px solid #0284c7;
+}
+
+.practice-zone-box {
+  background: #f0fdf4;
+  border: 2px solid #86efac;
+  border-radius: 14px;
+  padding: 0.95rem 1.05rem;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+.practice-zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.practice-zone-head strong {
+  color: #065f46;
+  font-size: 0.95rem;
+}
+
+.practice-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.practice-zone-box p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #1e293b;
+  line-height: 1.45;
+}
+
 .section-tab {
   background: #f8fafc;
   border: 1.5px solid #cbd5e1;
