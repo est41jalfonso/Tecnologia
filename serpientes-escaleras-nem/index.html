@@ -114,8 +114,35 @@
           </div>
         </section>
 
+        <!-- Panel de Pregunta (a la derecha del tablero, sin taparlo) -->
+        <section id="questionPanel" class="panel-card question-side-card" aria-labelledby="qConceptTitle" hidden>
+          <div class="q-header-row">
+            <span id="qCellPill" class="q-cell-pill">Casilla 1</span>
+            <span id="qCampoPill" class="q-campo-pill">Lenguajes</span>
+          </div>
+
+          <div class="q-visual-card">
+            <div id="qIllustration" class="q-illustration" aria-hidden="true"></div>
+            <div class="q-book-info">
+              <h2 id="qConceptTitle" class="q-concept-title">Concepto</h2>
+              <p id="qBookExcerpt" class="q-book-excerpt"></p>
+              <a id="qBookLink" href="#" target="_blank" rel="noopener noreferrer" class="q-book-link">📚 Consultar libro 1.° en CONALITEG ↗</a>
+            </div>
+          </div>
+
+          <div id="qSpecialBanner" class="q-special-banner" hidden></div>
+
+          <p id="qPrompt" class="q-prompt"></p>
+          <div id="qOptions" class="q-options"></div>
+          <div id="qFeedback" class="q-feedback" hidden></div>
+
+          <div class="dialog-actions">
+            <button id="btnContinueTurn" type="button" class="btn-primary" style="width:100%;" hidden>Continuar turno →</button>
+          </div>
+        </section>
+
         <!-- Dados Virtuales -->
-        <section class="panel-card dice-card" aria-label="Dados virtuales">
+        <section id="diceCard" class="panel-card dice-card" aria-label="Dados virtuales">
           <div class="card-head">
             <h2>🎲 Dados Virtuales</h2>
             <div class="dice-count-switch" role="group" aria-label="Cantidad de dados">
@@ -223,35 +250,6 @@
 
       <div class="dialog-actions">
         <button id="btnStartMatch" type="button" class="btn-primary" autofocus>🎲 Comenzar Partida en Pareja</button>
-      </div>
-    </div>
-  </dialog>
-
-  <!-- Diálogo de Pregunta de Casilla -->
-  <dialog id="questionDialog" class="game-dialog" aria-labelledby="qConceptTitle" closedby="none">
-    <div class="dialog-body">
-      <div class="q-header-row">
-        <span id="qCellPill" class="q-cell-pill">Casilla 1</span>
-        <span id="qCampoPill" class="q-campo-pill">Lenguajes</span>
-      </div>
-
-      <div class="q-visual-card">
-        <div id="qIllustration" class="q-illustration" aria-hidden="true"></div>
-        <div class="q-book-info">
-          <h1 id="qConceptTitle" class="q-concept-title">Concepto</h1>
-          <p id="qBookExcerpt" class="q-book-excerpt"></p>
-          <a id="qBookLink" href="#" target="_blank" rel="noopener noreferrer" class="q-book-link">📚 Consultar libro 1.° en CONALITEG ↗</a>
-        </div>
-      </div>
-
-      <div id="qSpecialBanner" class="q-special-banner" hidden></div>
-
-      <p id="qPrompt" class="q-prompt"></p>
-      <div id="qOptions" class="q-options"></div>
-      <div id="qFeedback" class="q-feedback" hidden></div>
-
-      <div class="dialog-actions">
-        <button id="btnContinueTurn" type="button" class="btn-primary" hidden>Continuar turno →</button>
       </div>
     </div>
   </dialog>

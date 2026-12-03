@@ -214,6 +214,21 @@
     }
   }
 
+  // Dado aleatorio uniforme usando crypto.getRandomValues
+  function rollSingleDie() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      const limit = Math.floor(0xffffffff / 6) * 6;
+      let val;
+      do {
+        window.crypto.getRandomValues(buf);
+        val = buf[0];
+      } while (val >= limit);
+      return (val % 6) + 1;
+    }
+    return Math.floor(Math.random() * 6) + 1;
+  }
+
   // Dados virtuales interactivos
   function rollVirtualDice() {
     if (state.isRolling || state.pendingTurn) return;
@@ -227,14 +242,19 @@
     if (state.diceCount === 2) die2.classList.add('rolling');
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const waitMs = prefersReduced ? 120 : 580;
+    const waitMs = prefersReduced ? 140 : 620;
+    const spinInterval = prefersReduced ? null : setInterval(() => {
+      die1.setAttribute('data-value', String(rollSingleDie()));
+      if (state.diceCount === 2) die2.setAttribute('data-value', String(rollSingleDie()));
+    }, 95);
 
     setTimeout(() => {
+      if (spinInterval) clearInterval(spinInterval);
       die1.classList.remove('rolling');
       die2.classList.remove('rolling');
 
-      const v1 = Math.floor(Math.random() * 6) + 1;
-      const v2 = state.diceCount === 2 ? Math.floor(Math.random() * 6) + 1 : 0;
+      const v1 = rollSingleDie();
+      const v2 = state.diceCount === 2 ? rollSingleDie() : 0;
       die1.setAttribute('data-value', String(v1));
       if (state.diceCount === 2) die2.setAttribute('data-value', String(v2));
 
@@ -256,6 +276,7 @@
       state.pendingTurn = {
         playerIdx: state.activePlayerIdx,
         startPos,
+        rollStartPos: startPos,
         targetPos,
         roll: total
       };
@@ -267,7 +288,6 @@
 
   function openCellQuestion(cellNum) {
     const cellData = DATA.CELLS[cellNum - 1];
-    const dlg = $('questionDialog');
 
     $('qCellPill').textContent = `Casilla ${cellNum}`;
     const campoPill = $('qCampoPill');
@@ -322,7 +342,9 @@
       optsBox.appendChild(btn);
     });
 
-    dlg.showModal();
+    $('diceCard').hidden = true;
+    $('questionPanel').hidden = false;
+    $('questionPanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   function handleAnswer(isCorrect, clickedBtn, indexedOpts) {
@@ -386,6 +408,17 @@
         fb.textContent = `✅ ¡Correcto, ${player.name}! Avanzas a la casilla ${turn.targetPos}.`;
         addLog(`✅ <strong>${escapeHtml(player.name)}</strong> acertó en la casilla ${turn.targetPos} y quedó en la <strong>${finalPos}</strong>.`);
       }
+
+      // Regla de casilla ocupada: si el otro jugador ya estaba aquí, regresa a la casilla donde el lanzador inició su tiro
+      if (!turn.nextLadderTop && finalPos > 1) {
+        const otherPlayer = state.players[turn.playerIdx === 0 ? 1 : 0];
+        if (otherPlayer && otherPlayer.pos === finalPos) {
+          const bumpTo = turn.rollStartPos || turn.startPos || 1;
+          otherPlayer.pos = bumpTo;
+          fb.textContent += ` 💥 ¡Casilla ocupada! ${otherPlayer.name} regresa a la casilla ${bumpTo}.`;
+          addLog(`💥 <strong>${escapeHtml(otherPlayer.name)}</strong> fue desplazado de la casilla ${finalPos} y regresó a la <strong>${bumpTo}</strong>.`);
+        }
+      }
     } else {
       clickedBtn.classList.add('wrong');
       // Regla solicitada: si falla en la casilla o al confirmar escalera, regresa a startPos
@@ -413,7 +446,6 @@
     const targetEl = $(`cell-${turn.targetPos}`);
     if (targetEl) targetEl.classList.remove('is-active-target');
 
-    $('questionDialog').close();
     const player = state.players[turn.playerIdx];
 
     if (turn.nextLadderTop) {
@@ -422,6 +454,7 @@
       state.pendingTurn = {
         playerIdx: turn.playerIdx,
         startPos: turn.targetPos,
+        rollStartPos: turn.rollStartPos || turn.startPos,
         targetPos: turn.nextLadderTop,
         roll: 0,
         isLadderConfirm: true
@@ -430,6 +463,8 @@
       return;
     }
 
+    $('questionPanel').hidden = true;
+    $('diceCard').hidden = false;
     state.pendingTurn = null;
 
     if (player.pos >= 100) {
@@ -649,6 +684,8 @@
 
       state.activePlayerIdx = 0;
       state.pendingTurn = null;
+      $('questionPanel').hidden = true;
+      $('diceCard').hidden = false;
       $('btnRollDice').disabled = false;
       $('diceResultPill').textContent = 'Clic en los dados para tirar';
       $('setupDialog').close();

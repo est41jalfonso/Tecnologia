@@ -23,7 +23,7 @@ body {
 }
 
 .app-shell {
-  max-width: 1380px;
+  max-width: 1480px;
   margin: 0 auto;
   padding: 0.75rem 1rem 1.5rem;
 }
@@ -105,18 +105,24 @@ body {
   background: #ffe4e6;
 }
 
-/* Layout principal */
+/* Layout principal: tablero a la izquierda, controles y preguntas a la derecha */
 .main-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 420px;
   gap: 1rem;
   align-items: start;
 }
 
-@media (max-width: 1060px) {
+@media (max-width: 1080px) {
   .main-layout {
     grid-template-columns: 1fr;
   }
+}
+
+.question-side-card {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.14);
 }
 
 /* Marco clásico del tablero */
