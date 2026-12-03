@@ -17,9 +17,9 @@ window.SERPIENTES_NEM_DATA = (function () {
       id: 'saberes',
       label: 'Saberes y Pensamiento Científico',
       short: 'Saberes',
-      color: '#059669',
-      bg: '#d1fae5',
-      ring: '#34d399',
+      color: '#7c3aed',
+      bg: '#f3e8ff',
+      ring: '#c084fc',
       bookCode: 'S1SAA',
       bookTitle: 'Colección Ximhai. Saberes y pensamiento científico. Primer grado'
     },
@@ -367,13 +367,37 @@ window.SERPIENTES_NEM_DATA = (function () {
     }
   ];
 
-  // Generar exactamente las 100 casillas (1..100) rotando conceptos y alternando preguntas
+  // Agrupar conceptos por campo formativo e intercalarlos en bloques mixtos de 4 campos (sin bloques largos del mismo color)
+  const byCampo = {
+    lenguajes: CONCEPTS.filter((c) => c.campo === 'lenguajes'),
+    saberes: CONCEPTS.filter((c) => c.campo === 'saberes'),
+    etica: CONCEPTS.filter((c) => c.campo === 'etica'),
+    humano: CONCEPTS.filter((c) => c.campo === 'humano')
+  };
+  const campoPerms = [
+    ['lenguajes', 'saberes', 'etica', 'humano'],
+    ['etica', 'humano', 'saberes', 'lenguajes'],
+    ['saberes', 'etica', 'lenguajes', 'humano'],
+    ['humano', 'lenguajes', 'saberes', 'etica'],
+    ['saberes', 'lenguajes', 'humano', 'etica'],
+    ['etica', 'saberes', 'humano', 'lenguajes']
+  ];
+  const campoUsage = { lenguajes: 0, saberes: 0, etica: 0, humano: 0 };
+
+  // Generar exactamente las 100 casillas (1..100) mezclando los 4 campos formativos en cada tramo
   const CELLS = [];
   for (let i = 1; i <= 100; i++) {
-    const cIdx = (i - 1) % CONCEPTS.length;
-    const qVariant = Math.floor((i - 1) / CONCEPTS.length) % 2;
-    const base = CONCEPTS[cIdx];
-    const qObj = base.questions[qVariant % base.questions.length];
+    const groupIdx = Math.floor((i - 1) / 4);
+    const posInGroup = (i - 1) % 4;
+    const perm = campoPerms[(groupIdx * 5 + 1) % campoPerms.length];
+    const campoKey = perm[posInGroup];
+    const pool = byCampo[campoKey];
+    const used = campoUsage[campoKey];
+    campoUsage[campoKey] = used + 1;
+
+    const base = pool[used % pool.length];
+    const qVariant = Math.floor(used / pool.length) % base.questions.length;
+    const qObj = base.questions[qVariant];
     const campoMeta = CAMPOS[base.campo];
     CELLS.push({
       cell: i,
