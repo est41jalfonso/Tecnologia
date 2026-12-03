@@ -552,9 +552,12 @@
       s2.innerHTML = `<option value="guest">Invitado / Pareja sin registro</option>${opts}`;
       s1.disabled = false;
       s2.disabled = false;
+      $('setupP2PassWrapper').hidden = s2.value === 'guest' || s2.value === '';
+      $('setupP2Pass').value = '';
     } catch {
       s1.innerHTML = '<option value="">Error al cargar lista (usa Zona de Pruebas)</option>';
       s2.innerHTML = '<option value="guest">Invitado</option>';
+      $('setupP2PassWrapper').hidden = true;
     }
   }
 
@@ -579,6 +582,12 @@
     tabPractice.addEventListener('click', () => setSetupTab('practice'));
 
     $('setupGroup').addEventListener('change', (e) => loadGroupStudents(e.target.value));
+    $('setupP2Select').addEventListener('change', (e) => {
+      const val = e.target.value;
+      const isGuest = !val || val === 'guest';
+      $('setupP2PassWrapper').hidden = isGuest;
+      if (isGuest) $('setupP2Pass').value = '';
+    });
 
     $('btnStartMatch').addEventListener('click', () => {
       const errEl = $('setupAuthError');
@@ -594,7 +603,7 @@
       } else {
         const grp = $('setupGroup').value;
         const idx1 = $('setupP1Select').value;
-        const pwd = normKey($('setupP1Pass').value);
+        const pwd1 = normKey($('setupP1Pass').value);
         if (!grp || idx1 === '') {
           errEl.textContent = 'Selecciona tu grupo y al Jugador 1 de la lista.';
           errEl.hidden = false;
@@ -607,13 +616,26 @@
           errEl.hidden = false;
           return;
         }
-        if (stu1.shortKey && normKey(stu1.shortKey) !== pwd) {
-          errEl.textContent = 'Contraseña incorrecta. Ingresa tu clave corta (ej. ARP1A01).';
+        if (stu1.shortKey && normKey(stu1.shortKey) !== pwd1) {
+          errEl.textContent = 'Contraseña incorrecta de Jugador 1. Ingresa su clave corta (ej. ARP1A01).';
           errEl.hidden = false;
           return;
         }
         const idx2 = $('setupP2Select').value;
+        if (idx2 !== 'guest' && idx2 !== '' && idx2 === idx1) {
+          errEl.textContent = 'Jugador 1 y Jugador 2 no pueden ser el mismo alumno.';
+          errEl.hidden = false;
+          return;
+        }
         const stu2 = idx2 !== 'guest' && idx2 !== '' ? list[Number(idx2)] : null;
+        if (stu2) {
+          const pwd2 = normKey($('setupP2Pass').value);
+          if (stu2.shortKey && normKey(stu2.shortKey) !== pwd2) {
+            errEl.textContent = 'Contraseña incorrecta de Jugador 2. Debe ingresar su propia clave corta para verificar su identidad.';
+            errEl.hidden = false;
+            return;
+          }
+        }
 
         state.isPractice = false;
         state.group = grp;
