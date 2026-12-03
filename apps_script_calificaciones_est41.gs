@@ -8,7 +8,7 @@
  *    - Esto creará automáticamente el libro "EST41_Base_Datos_Maestra" en tu Google Drive con las pestañas
  *      ALUMNOS_DB, GRUPOS_META y SINCRONIZACION_LOG, y hará la primera carga unificada de evalId + dashId.
  *    - (Opcional) Si ya tienes un Google Sheet creado para la base maestra, pega su ID en MASTER_DB_ID abajo.
- * 4. Selecciona `instalarSincronizacionAutomatica` y haz clic en "Ejecutar" para que se actualice cada 15 min.
+ * 4. Selecciona `instalarSincronizacionAutomatica` y haz clic en "Ejecutar" para que se actualice automáticamente cada día a las 12:00 a.m. (medianoche).
  * 5. Haz clic en Implementar -> Administrar implementaciones -> Editar (lápiz) -> Nueva versión -> Implementar.
  *    (O Nueva implementación -> Aplicación web -> Ejecutar como: "Yo" -> Acceso: "Cualquier persona").
  */
@@ -880,8 +880,9 @@ function verificarIntegridadCompleta() {
 }
 
 /**
- * Crea un activador automático cada 15 minutos para mantener la Base de Datos Maestra actualizada
- * conforme el docente captura calificaciones y asistencias en sus libros de Google Sheets.
+ * Crea un activador automático diario a las 12:00 a.m. (medianoche, hora de México)
+ * para mantener la Base de Datos Maestra actualizada y reflejada en el sitio web
+ * sin intervención manual del docente.
  */
 function instalarSincronizacionAutomatica() {
   var triggers = ScriptApp.getProjectTriggers();
@@ -893,14 +894,16 @@ function instalarSincronizacionAutomatica() {
 
   ScriptApp.newTrigger('sincronizarAutomaticaTrigger_')
     .timeBased()
-    .everyMinutes(15)
+    .everyDays(1)
+    .atHour(0)
+    .inTimezone('America/Mexico_City')
     .create();
 
-  Logger.log('Sincronización automática instalada: cada 15 minutos.');
+  Logger.log('Sincronización automática instalada: todos los días a las 12:00 a.m. (medianoche, America/Mexico_City).');
 }
 
 function sincronizarAutomaticaTrigger_() {
-  sincronizarBaseDeDatos('', 'trigger_15min');
+  sincronizarBaseDeDatos('', 'trigger_medianoche');
 }
 
 /**
