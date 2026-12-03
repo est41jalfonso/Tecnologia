@@ -283,10 +283,14 @@
     $('qBookLink').textContent = `📚 Consultar ${cellData.bookTitle} en CONALITEG ↗`;
 
     const banner = $('qSpecialBanner');
-    if (DATA.LADDERS[cellNum]) {
+    if (state.pendingTurn && state.pendingTurn.isLadderConfirm) {
       banner.hidden = false;
       banner.className = 'q-special-banner ladder';
-      banner.textContent = `🪜 ¡Casilla con Escalera! Si respondes bien subirás hasta la casilla ${DATA.LADDERS[cellNum]}.`;
+      banner.textContent = `🪜 ¡Confirmación de Escalera! Subiste de la casilla ${state.pendingTurn.startPos} a la ${cellNum}. Responde bien para quedarte aquí; si fallas, regresas a la casilla ${state.pendingTurn.startPos}.`;
+    } else if (DATA.LADDERS[cellNum]) {
+      banner.hidden = false;
+      banner.className = 'q-special-banner ladder';
+      banner.textContent = `🪜 ¡Casilla con Escalera! Si respondes bien subirás hasta la casilla ${DATA.LADDERS[cellNum]} y responderás otra pregunta para confirmar tu lugar.`;
     } else if (DATA.SNAKES[cellNum]) {
       banner.hidden = false;
       banner.className = 'q-special-banner snake';
@@ -336,44 +340,66 @@
 
     const fb = $('qFeedback');
     fb.hidden = false;
+    $('btnContinueTurn').textContent = 'Continuar turno →';
 
     if (isCorrect) {
       player.correct += 1;
       let finalPos = turn.targetPos;
-      let bonusMsg = '';
 
-      if (DATA.LADDERS[turn.targetPos]) {
-        finalPos = DATA.LADDERS[turn.targetPos];
-        player.score += 150;
-        bonusMsg = ` 🪜 ¡Escalera! Subes a la casilla ${finalPos} (+150 pts).`;
+      if (!turn.isLadderConfirm && DATA.LADDERS[turn.targetPos]) {
+        const ladderTop = DATA.LADDERS[turn.targetPos];
+        finalPos = ladderTop;
+        player.score += 100;
+        turn.nextLadderTop = ladderTop;
         playTone(523, 0.12, 'sine', 0);
         playTone(659, 0.12, 'sine', 0.1);
         playTone(784, 0.18, 'sine', 0.2);
+
+        player.pos = finalPos;
+        fb.className = 'q-feedback ok';
+        fb.textContent = `✅ ¡Correcto, ${player.name}! Subes por la escalera a la casilla ${ladderTop}. Ahora responde la pregunta de esa casilla para confirmar si te quedas ahí.`;
+        $('btnContinueTurn').textContent = `🪜 Responder en casilla ${ladderTop} →`;
+        addLog(`🪜 <strong>${escapeHtml(player.name)}</strong> acertó en la casilla ${turn.targetPos} y subió por la escalera a la <strong>${ladderTop}</strong> (por confirmar).`);
+      } else if (turn.isLadderConfirm) {
+        player.score += 150;
+        playTone(587, 0.12, 'sine', 0);
+        playTone(880, 0.18, 'sine', 0.12);
+        player.pos = finalPos;
+        fb.className = 'q-feedback ok';
+        fb.textContent = `✅ ¡Aprendizaje confirmado, ${player.name}! Te quedas en la casilla ${finalPos} (+150 pts de escalera).`;
+        addLog(`✅ <strong>${escapeHtml(player.name)}</strong> confirmó su lugar en la casilla <strong>${finalPos}</strong>.`);
       } else if (DATA.SNAKES[turn.targetPos]) {
         finalPos = DATA.SNAKES[turn.targetPos];
         player.score += 100;
-        bonusMsg = ` 🐍 ¡Cuidado, serpiente! Desciendes a la casilla ${finalPos}.`;
         playTone(440, 0.12, 'triangle', 0);
         playTone(330, 0.18, 'triangle', 0.12);
+        player.pos = finalPos;
+        fb.className = 'q-feedback ok';
+        fb.textContent = `✅ ¡Correcto, ${player.name}! Avanzas a la casilla ${turn.targetPos}. 🐍 ¡Cuidado, serpiente! Desciendes a la casilla ${finalPos}.`;
+        addLog(`✅ <strong>${escapeHtml(player.name)}</strong> acertó en la casilla ${turn.targetPos} y quedó en la <strong>${finalPos}</strong>.`);
       } else {
         player.score += 100;
         playTone(587, 0.12, 'sine', 0);
         playTone(880, 0.16, 'sine', 0.1);
+        player.pos = finalPos;
+        fb.className = 'q-feedback ok';
+        fb.textContent = `✅ ¡Correcto, ${player.name}! Avanzas a la casilla ${turn.targetPos}.`;
+        addLog(`✅ <strong>${escapeHtml(player.name)}</strong> acertó en la casilla ${turn.targetPos} y quedó en la <strong>${finalPos}</strong>.`);
       }
-
-      player.pos = finalPos;
-      fb.className = 'q-feedback ok';
-      fb.textContent = `✅ ¡Correcto, ${player.name}! Avanzas a la casilla ${turn.targetPos}.${bonusMsg}`;
-      addLog(`✅ <strong>${escapeHtml(player.name)}</strong> acertó en la casilla ${turn.targetPos} y quedó en la <strong>${finalPos}</strong>.`);
     } else {
       clickedBtn.classList.add('wrong');
-      // Regla solicitada: retrocede a la casilla donde inició su turno
+      // Regla solicitada: si falla en la casilla o al confirmar escalera, regresa a startPos
       player.pos = turn.startPos;
       playTone(220, 0.18, 'sawtooth', 0);
       playTone(170, 0.22, 'sawtooth', 0.15);
       fb.className = 'q-feedback err';
-      fb.textContent = `❌ Respuesta incorrecta. Retrocedes a la casilla ${turn.startPos} donde iniciaste y esperas tu siguiente turno.`;
-      addLog(`❌ <strong>${escapeHtml(player.name)}</strong> falló en la casilla ${turn.targetPos} y regresó a la <strong>${turn.startPos}</strong>.`);
+      if (turn.isLadderConfirm) {
+        fb.textContent = `❌ Respuesta incorrecta al confirmar la escalera. Regresas a la casilla ${turn.startPos} donde inició la escalera y esperas tu siguiente turno.`;
+        addLog(`❌ <strong>${escapeHtml(player.name)}</strong> no confirmó la casilla ${turn.targetPos} y regresó al inicio de la escalera (<strong>${turn.startPos}</strong>).`);
+      } else {
+        fb.textContent = `❌ Respuesta incorrecta. Retrocedes a la casilla ${turn.startPos} donde iniciaste y esperas tu siguiente turno.`;
+        addLog(`❌ <strong>${escapeHtml(player.name)}</strong> falló en la casilla ${turn.targetPos} y regresó a la <strong>${turn.startPos}</strong>.`);
+      }
     }
 
     updateTokensPosition();
@@ -389,6 +415,21 @@
 
     $('questionDialog').close();
     const player = state.players[turn.playerIdx];
+
+    if (turn.nextLadderTop) {
+      const nextEl = $(`cell-${turn.nextLadderTop}`);
+      if (nextEl) nextEl.classList.add('is-active-target');
+      state.pendingTurn = {
+        playerIdx: turn.playerIdx,
+        startPos: turn.targetPos,
+        targetPos: turn.nextLadderTop,
+        roll: 0,
+        isLadderConfirm: true
+      };
+      openCellQuestion(turn.nextLadderTop);
+      return;
+    }
+
     state.pendingTurn = null;
 
     if (player.pos >= 100) {
