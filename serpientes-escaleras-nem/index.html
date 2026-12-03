@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serpientes y Escaleras NEM 1.° • EST 41</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior institucional -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="topbar-icon" aria-hidden="true">🎲</span>
+        <div>
+          <strong class="topbar-title">SERPIENTES Y ESCALERAS • NEM 1.° SECUNDARIA</strong>
+          <span class="topbar-sub">Campos Formativos · Colección Ximhai (CONALITEG) · Juego en Parejas</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnSoundToggle" class="btn-soft" type="button">🔊 Sonido</button>
+        <button id="btnNewMatch" class="btn-soft" type="button">🔄 Nueva Partida</button>
+        <button id="btnExitGame" class="btn-soft danger" type="button">🚪 Salir</button>
+        <a href="../aprende-jugando.html" class="btn-back">← Aprende Jugando</a>
+      </div>
+    </header>
+
+    <!-- Área principal: Tablero + Panel lateral de parejas y dados -->
+    <main class="main-layout">
+      <!-- Tablero clásico estilo Serpientes y Escaleras -->
+      <section class="board-frame" aria-label="Tablero de Serpientes y Escaleras 1 al 100">
+        <div class="board-banner">
+          <div class="banner-note">
+            <strong>Instrucciones:</strong> Por turnos, cada jugador da clic en los dados virtuales, avanza y responde la pregunta del libro 1.° según el dibujo. Si acierta avanza; si falla, regresa a la casilla donde inició.
+          </div>
+          <h1 class="banner-title">
+            <span class="t-serp">SERPIENTES</span>
+            <span class="t-y">y</span>
+            <span class="t-esc">ESCALERAS</span>
+          </h1>
+          <div class="banner-legend" aria-label="Campos formativos">
+            <span class="leg-pill leg-len">Lenguajes</span>
+            <span class="leg-pill leg-sab">Saberes</span>
+            <span class="leg-pill leg-eti">Ética y Soc.</span>
+            <span class="leg-pill leg-hum">Humano y Com.</span>
+          </div>
+        </div>
+
+        <div class="board-stage" id="boardStage">
+          <div class="board-grid" id="boardGrid"></div>
+          <svg class="board-overlay" id="boardOverlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="token token-p1" id="tokenP1" title="Jugador 1"><span>🚀</span></div>
+          <div class="token token-p2" id="tokenP2" title="Jugador 2"><span>⭐</span></div>
+        </div>
+      </section>
+
+      <!-- Panel de Control: Parejas, Dados Virtuales y Bitácora -->
+      <aside class="control-panel">
+        <!-- Marcador de Pareja -->
+        <section class="panel-card players-card" aria-label="Marcador de jugadores">
+          <div class="card-head">
+            <h2>👥 Pareja en Competencia</h2>
+            <span id="modeBadge" class="mode-pill">Modo Misión</span>
+          </div>
+
+          <div class="player-box active" id="cardP1">
+            <div class="player-avatar p1">🚀</div>
+            <div class="player-info">
+              <strong id="nameP1">Jugador 1</strong>
+              <span id="metaP1">Casilla 1 · 0 pts</span>
+            </div>
+            <div class="player-turn-tag" id="turnP1">TU TURNO</div>
+          </div>
+
+          <div class="player-box" id="cardP2">
+            <div class="player-avatar p2">⭐</div>
+            <div class="player-info">
+              <strong id="nameP2">Jugador 2</strong>
+              <span id="metaP2">Casilla 1 · 0 pts</span>
+            </div>
+            <div class="player-turn-tag" id="turnP2">EN ESPERA</div>
+          </div>
+        </section>
+
+        <!-- Dados Virtuales -->
+        <section class="panel-card dice-card" aria-label="Dados virtuales">
+          <div class="card-head">
+            <h2>🎲 Dados Virtuales</h2>
+            <div class="dice-count-switch" role="group" aria-label="Cantidad de dados">
+              <button type="button" id="btnOneDie" class="die-mode-btn active">1 Dado</button>
+              <button type="button" id="btnTwoDice" class="die-mode-btn">2 Dados</button>
+            </div>
+          </div>
+
+          <p class="dice-hint" id="diceStatusText">
+            Turno de <strong>Jugador 1</strong>: da clic sobre los dados para lanzarlos.
+          </p>
+
+          <button type="button" id="btnRollDice" class="dice-arena" aria-label="Lanzar dados virtuales">
+            <div class="die-cube" id="die1" data-value="6">
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            </div>
+            <div class="die-cube hidden" id="die2" data-value="4">
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+              <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+            </div>
+          </button>
+
+          <div class="dice-result-pill" id="diceResultPill">Clic en los dados para tirar</div>
+        </section>
+
+        <!-- Bitácora del Turno -->
+        <section class="panel-card log-card" aria-label="Bitácora de la partida">
+          <div class="card-head">
+            <h2>📖 Bitácora de Turnos</h2>
+          </div>
+          <ul class="turn-log" id="turnLog">
+            <li>¡Bienvenidos! Lancen los dados para iniciar su recorrido por los Campos Formativos de 1.° de Secundaria.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Diálogo de Inicio / Configuración de Pareja -->
+  <dialog id="setupDialog" class="game-dialog" aria-labelledby="setupTitle" closedby="none">
+    <div class="dialog-body">
+      <span class="dialog-badge">PRIMERO DE SECUNDARIA • COLECCIÓN XIMHAI</span>
+      <h1 id="setupTitle" class="dialog-title">Serpientes y Escaleras NEM</h1>
+      <p class="dialog-sub">
+        Juego en parejas sobre los 4 Campos Formativos de 1.° de Secundaria. Tira los dados, observa el dibujo y responde la pregunta de tu libro de texto.
+      </p>
+
+      <div class="mode-tablist" role="tablist" aria-label="Modalidad de juego">
+        <button type="button" role="tab" id="tabSetupMission" class="mode-tab" aria-selected="true">🚀 Modo Misión (Con registro)</button>
+        <button type="button" role="tab" id="tabSetupPractice" class="mode-tab" aria-selected="false">🧪 Zona de Pruebas (Sin registro)</button>
+      </div>
+
+      <div id="panelSetupMission" role="tabpanel" aria-labelledby="tabSetupMission" class="setup-box">
+        <div class="form-row">
+          <label for="setupGroup">1. Grupo (EST 41)</label>
+          <select id="setupGroup" class="field-input">
+            <option value="">-- Elige tu grupo --</option>
+            <option value="1A">1.º A</option>
+            <option value="1B">1.º B</option>
+            <option value="2B">2.º B</option>
+            <option value="3C">3.º C</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="setupP1Select">2. Jugador 1 🚀 (Lista de asistencia)</label>
+          <select id="setupP1Select" class="field-input" disabled>
+            <option value="">Primero elige un grupo...</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="setupP1Pass">3. Contraseña de Jugador 1 (Clave corta)</label>
+          <input id="setupP1Pass" type="password" class="field-input" placeholder="Ej. ARP1A01" autocomplete="off" style="text-transform:uppercase;" />
+        </div>
+        <div class="form-row">
+          <label for="setupP2Select">4. Jugador 2 ⭐ (Pareja)</label>
+          <select id="setupP2Select" class="field-input" disabled>
+            <option value="">Primero elige un grupo...</option>
+          </select>
+        </div>
+        <div id="setupAuthError" class="error-msg" hidden></div>
+      </div>
+
+      <div id="panelSetupPractice" role="tabpanel" aria-labelledby="tabSetupPractice" class="setup-box practice" hidden>
+        <p class="practice-note">
+          🧪 <strong>Modo Prueba Libre:</strong> Jueguen en pareja sin contraseña y sin iniciar registro en la base de datos. Pueden salir sin guardar en cualquier momento.
+        </p>
+        <div class="two-cols">
+          <div class="form-row">
+            <label for="practiceP1Name">Nombre Jugador 1 🚀</label>
+            <input id="practiceP1Name" type="text" class="field-input" value="Jugador 1" maxlength="28" />
+          </div>
+          <div class="form-row">
+            <label for="practiceP2Name">Nombre Jugador 2 ⭐</label>
+            <input id="practiceP2Name" type="text" class="field-input" value="Jugador 2" maxlength="28" />
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="btnStartMatch" type="button" class="btn-primary" autofocus>🎲 Comenzar Partida en Pareja</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo de Pregunta de Casilla -->
+  <dialog id="questionDialog" class="game-dialog" aria-labelledby="qConceptTitle" closedby="none">
+    <div class="dialog-body">
+      <div class="q-header-row">
+        <span id="qCellPill" class="q-cell-pill">Casilla 1</span>
+        <span id="qCampoPill" class="q-campo-pill">Lenguajes</span>
+      </div>
+
+      <div class="q-visual-card">
+        <div id="qIllustration" class="q-illustration" aria-hidden="true"></div>
+        <div class="q-book-info">
+          <h1 id="qConceptTitle" class="q-concept-title">Concepto</h1>
+          <p id="qBookExcerpt" class="q-book-excerpt"></p>
+          <a id="qBookLink" href="#" target="_blank" rel="noopener noreferrer" class="q-book-link">📚 Consultar libro 1.° en CONALITEG ↗</a>
+        </div>
+      </div>
+
+      <div id="qSpecialBanner" class="q-special-banner" hidden></div>
+
+      <p id="qPrompt" class="q-prompt"></p>
+      <div id="qOptions" class="q-options"></div>
+      <div id="qFeedback" class="q-feedback" hidden></div>
+
+      <div class="dialog-actions">
+        <button id="btnContinueTurn" type="button" class="btn-primary" hidden>Continuar turno →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo de Victoria -->
+  <dialog id="victoryDialog" class="game-dialog" aria-labelledby="vTitle" closedby="closerequest">
+    <div class="dialog-body" style="text-align:center;">
+      <span class="dialog-badge">🏆 META ALCANZADA • CASILLA 100</span>
+      <h1 id="vTitle" class="dialog-title">¡Ganador!</h1>
+      <p id="vSubtitle" class="dialog-sub"></p>
+
+      <div class="victory-stats" id="vStats"></div>
+      <div id="vSyncStatus" class="sync-pill"></div>
+
+      <div class="dialog-actions" style="justify-content:center;">
+        <button id="btnPlayAgain" type="button" class="btn-primary">🔄 Jugar otra vez</button>
+        <a href="../aprende-jugando.html" class="btn-back">← Volver a Aprende Jugando</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../assets/leaderboard.js"></script>
+  <script src="data.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
