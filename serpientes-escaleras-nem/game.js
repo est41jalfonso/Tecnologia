@@ -342,8 +342,8 @@
       optsBox.appendChild(btn);
     });
 
-    $('diceCard').hidden = true;
-    $('questionPanel').hidden = false;
+    $('questionPlaceholder').hidden = true;
+    $('questionActiveBody').hidden = false;
     $('questionPanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
@@ -463,8 +463,8 @@
       return;
     }
 
-    $('questionPanel').hidden = true;
-    $('diceCard').hidden = false;
+    $('questionActiveBody').hidden = true;
+    $('questionPlaceholder').hidden = false;
     state.pendingTurn = null;
 
     if (player.pos >= 100) {
@@ -684,8 +684,8 @@
 
       state.activePlayerIdx = 0;
       state.pendingTurn = null;
-      $('questionPanel').hidden = true;
-      $('diceCard').hidden = false;
+      $('questionActiveBody').hidden = true;
+      $('questionPlaceholder').hidden = false;
       $('btnRollDice').disabled = false;
       $('diceResultPill').textContent = 'Clic en los dados para tirar';
       $('setupDialog').close();

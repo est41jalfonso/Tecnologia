@@ -49,36 +49,73 @@
           </div>
         </div>
 
-        <div class="board-stage" id="boardStage">
-          <div class="board-grid" id="boardGrid"></div>
-          <svg class="board-overlay" id="boardOverlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div class="token token-p1" id="tokenP1" title="Jugador 1 (Rey Azul)">
-            <svg viewBox="0 0 64 64" aria-hidden="true">
-              <defs>
-                <linearGradient id="p1Grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
-                <linearGradient id="gold1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
-              </defs>
-              <ellipse cx="32" cy="56" rx="18" ry="4.5" fill="rgba(15,23,42,0.28)"/>
-              <path d="M29 7h6v5h5v5h-5v4h-6v-4h-5v-5h5z" fill="url(#gold1)" stroke="#78350f" stroke-width="1.5"/>
-              <path d="M21 22c0-4 22-4 22 0l-3 18c2 5 5 8 7 12H17c2-4 5-7 7-12z" fill="url(#p1Grad)" stroke="#eff6ff" stroke-width="2" stroke-linejoin="round"/>
-              <rect x="15" y="50" width="34" height="6" rx="3" fill="url(#gold1)" stroke="#1e3a8a" stroke-width="1.5"/>
-              <text x="32" y="42" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">J1</text>
-            </svg>
+        <div class="board-inner-split">
+          <div class="board-stage" id="boardStage">
+            <div class="board-grid" id="boardGrid"></div>
+            <svg class="board-overlay" id="boardOverlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="token token-p1" id="tokenP1" title="Jugador 1 (Rey Azul)">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <defs>
+                  <linearGradient id="p1Grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+                  <linearGradient id="gold1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+                </defs>
+                <ellipse cx="32" cy="56" rx="18" ry="4.5" fill="rgba(15,23,42,0.28)"/>
+                <path d="M29 7h6v5h5v5h-5v4h-6v-4h-5v-5h5z" fill="url(#gold1)" stroke="#78350f" stroke-width="1.5"/>
+                <path d="M21 22c0-4 22-4 22 0l-3 18c2 5 5 8 7 12H17c2-4 5-7 7-12z" fill="url(#p1Grad)" stroke="#eff6ff" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="15" y="50" width="34" height="6" rx="3" fill="url(#gold1)" stroke="#1e3a8a" stroke-width="1.5"/>
+                <text x="32" y="42" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">J1</text>
+              </svg>
+            </div>
+            <div class="token token-p2" id="tokenP2" title="Jugador 2 (Reina Coral)">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <defs>
+                  <linearGradient id="p2Grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="55%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></linearGradient>
+                  <linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+                </defs>
+                <ellipse cx="32" cy="56" rx="18" ry="4.5" fill="rgba(15,23,42,0.28)"/>
+                <path d="M18 17l7 7 7-11 7 11 7-7-3 11H21z" fill="url(#gold2)" stroke="#881337" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="18" cy="15" r="2.5" fill="#fef08a"/><circle cx="32" cy="11" r="3" fill="#fef08a"/><circle cx="46" cy="15" r="2.5" fill="#fef08a"/>
+                <path d="M22 28h20l-2 13c2 5 5 8 7 11H17c2-3 5-6 7-11z" fill="url(#p2Grad)" stroke="#fff1f2" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="15" y="50" width="34" height="6" rx="3" fill="url(#gold2)" stroke="#881337" stroke-width="1.5"/>
+                <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">J2</text>
+              </svg>
+            </div>
           </div>
-          <div class="token token-p2" id="tokenP2" title="Jugador 2 (Reina Coral)">
-            <svg viewBox="0 0 64 64" aria-hidden="true">
-              <defs>
-                <linearGradient id="p2Grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="55%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></linearGradient>
-                <linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
-              </defs>
-              <ellipse cx="32" cy="56" rx="18" ry="4.5" fill="rgba(15,23,42,0.28)"/>
-              <path d="M18 17l7 7 7-11 7 11 7-7-3 11H21z" fill="url(#gold2)" stroke="#881337" stroke-width="1.5" stroke-linejoin="round"/>
-              <circle cx="18" cy="15" r="2.5" fill="#fef08a"/><circle cx="32" cy="11" r="3" fill="#fef08a"/><circle cx="46" cy="15" r="2.5" fill="#fef08a"/>
-              <path d="M22 28h20l-2 13c2 5 5 8 7 11H17c2-3 5-6 7-11z" fill="url(#p2Grad)" stroke="#fff1f2" stroke-width="2" stroke-linejoin="round"/>
-              <rect x="15" y="50" width="34" height="6" rx="3" fill="url(#gold2)" stroke="#881337" stroke-width="1.5"/>
-              <text x="32" y="43" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">J2</text>
-            </svg>
-          </div>
+
+          <!-- Panel de Pregunta dentro del recuadro rojo, a la derecha del tablero -->
+          <section id="questionPanel" class="question-in-frame" aria-labelledby="qConceptTitle">
+            <div id="questionPlaceholder" class="question-placeholder">
+              <div class="qp-icon">🎲</div>
+              <h3>Esperando lanzamiento</h3>
+              <p>Da clic en los <strong>Dados Virtuales</strong> para avanzar y ver aquí el dibujo, texto del libro de 1.° y la pregunta de tu casilla.</p>
+            </div>
+
+            <div id="questionActiveBody" hidden>
+              <div class="q-header-row">
+                <span id="qCellPill" class="q-cell-pill">Casilla 1</span>
+                <span id="qCampoPill" class="q-campo-pill">Lenguajes</span>
+              </div>
+
+              <div class="q-visual-card">
+                <div id="qIllustration" class="q-illustration" aria-hidden="true"></div>
+                <div class="q-book-info">
+                  <h2 id="qConceptTitle" class="q-concept-title">Concepto</h2>
+                  <p id="qBookExcerpt" class="q-book-excerpt"></p>
+                  <a id="qBookLink" href="#" target="_blank" rel="noopener noreferrer" class="q-book-link">📚 Consultar libro 1.° en CONALITEG ↗</a>
+                </div>
+              </div>
+
+              <div id="qSpecialBanner" class="q-special-banner" hidden></div>
+
+              <p id="qPrompt" class="q-prompt"></p>
+              <div id="qOptions" class="q-options"></div>
+              <div id="qFeedback" class="q-feedback" hidden></div>
+
+              <div class="dialog-actions">
+                <button id="btnContinueTurn" type="button" class="btn-primary" style="width:100%;" hidden>Continuar turno →</button>
+              </div>
+            </div>
+          </section>
         </div>
       </section>
 
@@ -111,33 +148,6 @@
               <span id="metaP2">Casilla 1 · 0 pts</span>
             </div>
             <div class="player-turn-tag" id="turnP2">EN ESPERA</div>
-          </div>
-        </section>
-
-        <!-- Panel de Pregunta (a la derecha del tablero, sin taparlo) -->
-        <section id="questionPanel" class="panel-card question-side-card" aria-labelledby="qConceptTitle" hidden>
-          <div class="q-header-row">
-            <span id="qCellPill" class="q-cell-pill">Casilla 1</span>
-            <span id="qCampoPill" class="q-campo-pill">Lenguajes</span>
-          </div>
-
-          <div class="q-visual-card">
-            <div id="qIllustration" class="q-illustration" aria-hidden="true"></div>
-            <div class="q-book-info">
-              <h2 id="qConceptTitle" class="q-concept-title">Concepto</h2>
-              <p id="qBookExcerpt" class="q-book-excerpt"></p>
-              <a id="qBookLink" href="#" target="_blank" rel="noopener noreferrer" class="q-book-link">📚 Consultar libro 1.° en CONALITEG ↗</a>
-            </div>
-          </div>
-
-          <div id="qSpecialBanner" class="q-special-banner" hidden></div>
-
-          <p id="qPrompt" class="q-prompt"></p>
-          <div id="qOptions" class="q-options"></div>
-          <div id="qFeedback" class="q-feedback" hidden></div>
-
-          <div class="dialog-actions">
-            <button id="btnContinueTurn" type="button" class="btn-primary" style="width:100%;" hidden>Continuar turno →</button>
           </div>
         </section>
 
