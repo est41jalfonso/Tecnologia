@@ -342,6 +342,16 @@
       theme: 'dark'
     });
     if (isSecundaria) {
+      const topbarTitle = document.querySelector('.portal-topbar-title');
+      if (topbarTitle) topbarTitle.textContent = 'PORTAL EDUCATIVO • Secundaria Técnica N° 41';
+      const topbarBack = document.querySelector('.portal-back-btn');
+      if (topbarBack) topbarBack.href = '../aprende-jugando.html';
+      const hudBack = document.querySelector('.hud-right a.hud-btn');
+      if (hudBack) {
+        hudBack.href = '../aprende-jugando.html';
+        hudBack.textContent = '⬅ Secundaria';
+        hudBack.title = 'Regresar a Aprende Jugando (Secundaria EST 41)';
+      }
       if (secGroupWrapper) secGroupWrapper.style.display = 'block';
       if (secPasswordWrapper) secPasswordWrapper.style.display = 'block';
       if (btnBackPortal) {

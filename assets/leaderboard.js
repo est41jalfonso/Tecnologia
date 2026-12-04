@@ -5,9 +5,11 @@
 (function () {
   const STORAGE_KEY = 'est41_leaderboard_records_v1';
   const SEC_DB_URL = 'https://script.google.com/macros/s/AKfycbz3BqG3ZjnbU82z1VC2jw4ZMQVWs5Fmudb_0y0dPQ7Frr5_91CRnLtCHjSBFypCp30d/exec';
+  const PRIMARIA_DB_URL = 'https://script.google.com/macros/s/AKfycbymWYF39eoixwUbNNRARS5A_YdbCiInO71hJt5dl4U0Y62yG3SAwIfZy03EarwzswfJGQ/exec';
   const SEC_GROUPS = ['1A', '1B', '2B', '3C'];
   const GROUP_LABELS = { '1A': '1.º A', '1B': '1.º B', '2B': '2.º B', '3C': '3.º C', '3A': '3.º A' };
   const secCache = {};
+  let primariaCache = null;
 
   function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, (c) => ({
@@ -149,23 +151,78 @@
     return map;
   }
 
+  async function fetchPrimariaResumen() {
+    if (primariaCache) return primariaCache;
+    const resp = await fetch(`${PRIMARIA_DB_URL}?action=resumen`, { cache: 'no-store' });
+    const data = await resp.json();
+    if (data && data.ok && Array.isArray(data.rows)) {
+      const headers = Array.isArray(data.headers) ? data.headers : [];
+      const idxName = headers.indexOf('nombre') !== -1 ? headers.indexOf('nombre') : 2;
+      const idxAvg = headers.indexOf('promedio_general') !== -1 ? headers.indexOf('promedio_general') : 30;
+      const idxOp = headers.indexOf('operaciones_intentos') !== -1 ? headers.indexOf('operaciones_intentos') : 3;
+      const idxFr = headers.indexOf('fracciones_misiones') !== -1 ? headers.indexOf('fracciones_misiones') : 12;
+      const idxOr = headers.indexOf('ortografia_misiones') !== -1 ? headers.indexOf('ortografia_misiones') : 21;
+
+      primariaCache = data.rows
+        .filter((r) => r && r[idxName])
+        .map((r) => {
+          const avg = Number(r[idxAvg]) || 0;
+          const missions = (Number(r[idxOp]) || 0) + (Number(r[idxFr]) || 0) + (Number(r[idxOr]) || 0);
+          return {
+            name: String(r[idxName]).trim(),
+            group: '3A',
+            average: avg,
+            missions
+          };
+        })
+        .filter((s) => s.average > 0 || s.missions > 0);
+      return primariaCache;
+    }
+    return [];
+  }
+
   async function buildTop5(scope, groupFilter) {
     const localMap = aggregateLocalByStudent(scope, groupFilter);
 
     if (scope === 'primaria') {
-      const list = Array.from(localMap.values()).map((item) => {
-        const avg = item.count > 0 ? item.totalGrade / item.count : 0;
-        const stars = gradeToStars(avg);
-        return {
-          name: item.name,
+      const remoteList = await fetchPrimariaResumen().catch(() => []);
+      const merged = new Map();
+
+      remoteList.forEach((st) => {
+        const key = `${st.name.toUpperCase()}|3A`;
+        const local = localMap.get(key);
+        const localAvg = local && local.count > 0 ? local.totalGrade / local.count : 0;
+        const combined = local && local.count > 0
+          ? Math.max(st.average, (st.average * 0.6) + (localAvg * 0.4))
+          : st.average;
+        const missions = Math.max(st.missions, local ? local.count : 0);
+        merged.set(key, {
+          name: st.name,
           group: '3.º A',
-          stars,
-          grade: Math.round(avg * 10) / 10,
-          missions: item.count,
-          score: item.totalScore,
-          detail: `${item.count} misión${item.count === 1 ? '' : 'es'} • Prom: ${avg.toFixed(1)}`
-        };
+          stars: gradeToStars(combined),
+          grade: Math.round(combined * 10) / 10,
+          missions,
+          score: local ? local.totalScore : Math.round(combined * 100),
+          detail: `Base: ${st.average.toFixed(1)} • ${missions} misión${missions === 1 ? '' : 'es'}`
+        });
       });
+
+      localMap.forEach((item, key) => {
+        if (!merged.has(key)) {
+          const avg = item.count > 0 ? item.totalGrade / item.count : 0;
+          merged.set(key, {
+            name: item.name,
+            group: '3.º A',
+            stars: gradeToStars(avg),
+            grade: Math.round(avg * 10) / 10,
+            missions: item.count,
+            score: item.totalScore,
+            detail: `${item.count} misión${item.count === 1 ? '' : 'es'} • Prom: ${avg.toFixed(1)}`
+          });
+        }
+      });
+
+      const list = Array.from(merged.values());
       list.sort((a, b) => b.stars - a.stars || b.grade - a.grade || b.missions - a.missions || b.score - a.score);
       return list.slice(0, 5);
     }
@@ -312,6 +369,8 @@
       refreshBtn.addEventListener('click', () => {
         if (scope === 'secundaria') {
           Object.keys(secCache).forEach((k) => delete secCache[k]);
+        } else {
+          primariaCache = null;
         }
         refresh();
       });
