@@ -115,6 +115,14 @@
 <span class="text-xs font-extrabold text-sky-800 bg-white px-2 py-0.5 rounded border border-slate-300 shadow-xs">100%</span>
 <button aria-label="Aumentar texto" class="px-2 py-0.5 text-xs font-bold text-slate-800 hover:bg-white rounded border border-transparent hover:border-slate-300 transition-all">A+</button>
 </div>
+<!-- Visit Counter Badge -->
+<div class="hidden md:flex items-center gap-1.5 bg-indigo-50 border-2 border-indigo-200 px-3 py-1.5 rounded-xl shadow-sm" title="Estudiantes que han ingresado a Secundaria Técnica 41">
+<span class="material-symbols-outlined text-indigo-600 text-[18px]">visibility</span>
+<div class="flex flex-col text-left leading-none">
+<span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Visitas EST 41</span>
+<span id="visitCountSecundaria" class="text-xs font-extrabold text-indigo-950">0</span>
+</div>
+</div>
 <!-- Student Badge XP -->
 <div class="hidden sm:flex items-center gap-2 bg-white border-2 border-sky-200 px-3 py-1.5 rounded-xl shadow-sm">
 <span class="material-symbols-outlined text-sky-600 text-[20px]">military_tech</span>
@@ -903,4 +911,6 @@
 </div>
 </div>
 </footer>
+<script src="assets/visit-counter.js"></script>
+<script>window.PortalVisitCounter?.init('secundaria', 'visitCountSecundaria');</script>
 </body></html>

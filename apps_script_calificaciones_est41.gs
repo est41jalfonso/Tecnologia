@@ -48,8 +48,11 @@ var DB_SHEETS = {
   GRUPOS: 'GRUPOS_META',
   LOG: 'SINCRONIZACION_LOG',
   GAMES_HISTORIAL: 'VIDEOJUEGOS_HISTORIAL',
-  GAMES_PROGRESO: 'VIDEOJUEGOS_PROGRESO'
+  GAMES_PROGRESO: 'VIDEOJUEGOS_PROGRESO',
+  VISITAS: 'VISITAS_PORTAL'
 };
+
+var VISITAS_HEADERS = ['pagina', 'etiqueta', 'visitas', 'actualizado_en'];
 
 var GAMES_HISTORIAL_HEADERS = [
   'id_registro',
@@ -286,6 +289,7 @@ function inicializarBaseDeDatosMaestra() {
   ensureSheetWithHeaders_(ss, DB_SHEETS.LOG, LOG_HEADERS, '#334155');
   ensureSheetWithHeaders_(ss, DB_SHEETS.GAMES_HISTORIAL, GAMES_HISTORIAL_HEADERS, '#4338ca');
   ensureSheetWithHeaders_(ss, DB_SHEETS.GAMES_PROGRESO, GAMES_PROGRESO_HEADERS, '#0f766e');
+  ensureVisitasSheet_(ss);
 
   Logger.log('Base de Datos Maestra lista. ID: ' + dbId);
   Logger.log('URL del libro maestro: ' + ss.getUrl());
@@ -1256,6 +1260,55 @@ function readGroupGamesProgress_(groupCode) {
   return byStudent;
 }
 
+function ensureVisitasSheet_(ss) {
+  var sh = ensureSheetWithHeaders_(ss, DB_SHEETS.VISITAS, VISITAS_HEADERS, '#0369a1');
+  if (sh.getLastRow() < 2) {
+    var nowIso = new Date().toISOString();
+    sh.getRange(2, 1, 3, 4).setValues([
+      ['inicio', 'Página de Inicio', 0, nowIso],
+      ['secundaria', 'Secundaria Técnica N° 41', 0, nowIso],
+      ['primaria', 'Primaria Teodoro Olivares', 0, nowIso]
+    ]);
+  }
+  return sh;
+}
+
+function recordPortalVisit_(pageKey, readOnly) {
+  var key = String(pageKey || '').toLowerCase().trim();
+  if (key !== 'inicio' && key !== 'secundaria' && key !== 'primaria') {
+    return { ok: false, error: 'Página no válida (usa inicio, secundaria o primaria).' };
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var dbId = getMasterDbId_();
+    if (!dbId) dbId = inicializarBaseDeDatosMaestra().masterDbId;
+    var ss = SpreadsheetApp.openById(dbId);
+    var sh = ensureVisitasSheet_(ss);
+    var rows = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 4).getValues();
+    var counts = { inicio: 0, secundaria: 0, primaria: 0 };
+    var nowIso = new Date().toISOString();
+    var currentCount = 0;
+
+    for (var i = 0; i < rows.length; i++) {
+      var rKey = String(rows[i][0] || '').toLowerCase().trim();
+      var val = Math.max(0, Number(rows[i][2]) || 0);
+      if (rKey === key && !readOnly) {
+        val += 1;
+        sh.getRange(i + 2, 3, 1, 2).setValues([[val, nowIso]]);
+      }
+      if (rKey === 'inicio' || rKey === 'secundaria' || rKey === 'primaria') {
+        counts[rKey] = val;
+      }
+      if (rKey === key) currentCount = val;
+    }
+
+    return { ok: true, page: key, count: currentCount, counts: counts };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /**
  * Endpoint Web App (GET) rápido:
  * - ?action=ping -> Verifica disponibilidad
@@ -1276,6 +1329,11 @@ function doGet(e) {
       masterDbConfigured: Boolean(getMasterDbId_()),
       updatedAt: new Date().toISOString()
     }, callback);
+  }
+
+  if (action === 'visit') {
+    var visitRes = recordPortalVisit_(params.page, params.readonly === '1');
+    return buildGetResponse_(visitRes, callback);
   }
 
   if (action === 'sync') {

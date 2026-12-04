@@ -108,6 +108,14 @@
             A+
           </button>
 </div>
+<!-- CONTADOR DE VISITAS INICIO -->
+<div class="hidden md:flex items-center gap-1.5 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl shadow-sm" title="Estudiantes que han ingresado a la página de Inicio">
+<span class="material-symbols-outlined text-indigo-600 text-[18px]">visibility</span>
+<div class="flex flex-col leading-tight">
+<span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700">Visitas</span>
+<span id="visitCountInicio" class="font-heading font-extrabold text-xs text-indigo-950">0</span>
+</div>
+</div>
 <!-- INDICADOR GAMER EN MODO CLARO -->
 <div class="hidden sm:flex items-center gap-2 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl shadow-sm">
 <span class="material-symbols-outlined text-sky-600 text-[20px]">military_tech</span>
@@ -736,4 +744,6 @@
       });
     });
   </script>
+<script src="assets/visit-counter.js"></script>
+<script>window.PortalVisitCounter?.init('inicio', 'visitCountInicio');</script>
 </body></html>
