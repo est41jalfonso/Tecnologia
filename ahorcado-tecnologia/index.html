@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Ahorcado Tecnológico • NEM EST 41</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="topbar-icon" aria-hidden="true">🪢</span>
+        <div>
+          <strong class="topbar-title">EL AHORCADO TECNOLÓGICO • NEM (100 PREGUNTAS)</strong>
+          <span class="topbar-sub">De lo Humano y lo Comunitario · Tecnología · Juego en Parejas 3D</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnSoundToggle" class="btn-soft" type="button">🔊 Sonido</button>
+        <button id="btnNewMatch" class="btn-soft" type="button">🔄 Nueva Partida</button>
+        <button id="btnExitGame" class="btn-soft danger" type="button">🚪 Salir</button>
+        <a href="../aprende-jugando.html" class="btn-back">← Aprende Jugando</a>
+      </div>
+    </header>
+
+    <!-- Layout principal -->
+    <main class="main-layout">
+      <!-- Escenario Principal 3D: Horca 3D a la izquierda, Pregunta + Palabra + Teclado a la derecha -->
+      <section class="arena-frame" aria-label="Tablero del Ahorcado Tecnológico">
+        <div class="arena-banner">
+          <div>
+            <span class="round-pill" id="roundPill">Ronda 1 / 5</span>
+            <span class="grade-pill" id="gradePill">1.° Secundaria</span>
+          </div>
+          <h1 class="banner-title">EL AHORCADO TECNOLÓGICO</h1>
+          <div class="errors-pill" id="errorsPill">Errores: <strong>0 / 9</strong></div>
+        </div>
+
+        <div class="arena-split">
+          <!-- Columna izquierda: Escenario 3D de la horca -->
+          <div class="gallows-stage">
+            <svg id="gallowsSvg" viewBox="0 0 320 340" aria-label="Figura 3D del ahorcado">
+              <defs>
+                <radialGradient id="sky3d" cx="35%" cy="25%" r="75%">
+                  <stop offset="0%" stop-color="#f0f9ff" />
+                  <stop offset="100%" stop-color="#dbeafe" />
+                </radialGradient>
+                <linearGradient id="woodBase" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fcd34d" />
+                  <stop offset="55%" stop-color="#d97706" />
+                  <stop offset="100%" stop-color="#78350f" />
+                </linearGradient>
+                <linearGradient id="woodBeam" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#fbbf24" />
+                  <stop offset="50%" stop-color="#b45309" />
+                  <stop offset="100%" stop-color="#78350f" />
+                </linearGradient>
+                <linearGradient id="rope3d" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#fde68a" />
+                  <stop offset="100%" stop-color="#a16207" />
+                </linearGradient>
+                <radialGradient id="head3d" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fed7aa" />
+                  <stop offset="65%" stop-color="#fb923c" />
+                  <stop offset="100%" stop-color="#c2410c" />
+                </radialGradient>
+                <linearGradient id="body3d" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#60a5fa" />
+                  <stop offset="100%" stop-color="#1d4ed8" />
+                </linearGradient>
+                <linearGradient id="limb3d" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fda4af" />
+                  <stop offset="100%" stop-color="#be123c" />
+                </linearGradient>
+                <filter id="drop3d" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.22" />
+                </filter>
+              </defs>
+
+              <!-- Fondo y piso 3D -->
+              <rect x="0" y="0" width="320" height="340" rx="18" fill="url(#sky3d)" />
+              <ellipse cx="160" cy="306" rx="128" ry="16" fill="#cbd5e1" opacity="0.55" />
+
+              <!-- 1. Base de la horca -->
+              <g id="part-1" class="gallows-part" filter="url(#drop3d)">
+                <rect x="36" y="286" width="160" height="20" rx="8" fill="url(#woodBase)" stroke="#78350f" stroke-width="2" />
+              </g>
+
+              <!-- 2. Mástil vertical -->
+              <g id="part-2" class="gallows-part" filter="url(#drop3d)">
+                <rect x="68" y="42" width="18" height="248" rx="6" fill="url(#woodBeam)" stroke="#78350f" stroke-width="2" />
+              </g>
+
+              <!-- 3. Travesaño superior y refuerzo diagonal -->
+              <g id="part-3" class="gallows-part" filter="url(#drop3d)">
+                <path d="M84 96 L128 56" stroke="#b45309" stroke-width="11" stroke-linecap="round" />
+                <rect x="64" y="38" width="154" height="18" rx="7" fill="url(#woodBase)" stroke="#78350f" stroke-width="2" />
+              </g>
+
+              <!-- 4. Cuerda -->
+              <g id="part-4" class="gallows-part" filter="url(#drop3d)">
+                <rect x="196" y="54" width="8" height="44" rx="4" fill="url(#rope3d)" stroke="#854d0e" stroke-width="1.5" />
+                <ellipse cx="200" cy="100" rx="9" ry="5" fill="none" stroke="#a16207" stroke-width="3.5" />
+              </g>
+
+              <!-- 5. Cabeza 3D -->
+              <g id="part-5" class="gallows-part" filter="url(#drop3d)">
+                <circle cx="200" cy="126" r="24" fill="url(#head3d)" stroke="#9a3412" stroke-width="2" />
+                <circle cx="192" cy="122" r="3" fill="#0f172a" />
+                <circle cx="208" cy="122" r="3" fill="#0f172a" />
+                <path d="M192 135q8-4 16 0" fill="none" stroke="#7c2d12" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+
+              <!-- 6. Torso / Cuerpo -->
+              <g id="part-6" class="gallows-part" filter="url(#drop3d)">
+                <rect x="184" y="150" width="32" height="62" rx="14" fill="url(#body3d)" stroke="#1e3a8a" stroke-width="2" />
+                <circle cx="200" cy="176" r="6" fill="#fde047" opacity="0.9" />
+              </g>
+
+              <!-- 7. Brazo izquierdo -->
+              <g id="part-7" class="gallows-part" filter="url(#drop3d)">
+                <path d="M184 160 L150 194" stroke="url(#limb3d)" stroke-width="12" stroke-linecap="round" />
+              </g>
+
+              <!-- 8. Brazo derecho -->
+              <g id="part-8" class="gallows-part" filter="url(#drop3d)">
+                <path d="M216 160 L250 194" stroke="url(#limb3d)" stroke-width="12" stroke-linecap="round" />
+              </g>
+
+              <!-- 9. Piernas (completa el cuerpo del ahorcado) -->
+              <g id="part-9" class="gallows-part" filter="url(#drop3d)">
+                <path d="M191 210 L168 258" stroke="url(#limb3d)" stroke-width="13" stroke-linecap="round" />
+                <path d="M209 210 L232 258" stroke="url(#limb3d)" stroke-width="13" stroke-linecap="round" />
+              </g>
+            </svg>
+            <div class="gallows-step-label" id="gallowsStepLabel">Sin errores aún · ¡Turno limpio!</div>
+          </div>
+
+          <!-- Columna derecha: Pregunta del libro, Palabra en casillas 3D y Teclado 3D -->
+          <div class="puzzle-stage">
+            <div class="question-card">
+              <div class="q-meta">
+                <span class="q-topic" id="qTopic">Subtema</span>
+                <a id="qBookLink" href="#" target="_blank" rel="noopener noreferrer" class="q-book-link">📚 Libro CONALITEG ↗</a>
+              </div>
+              <p class="q-text" id="qText">Cargando pregunta...</p>
+              <div class="hint-row">
+                <button id="btnHint" type="button" class="btn-hint">💡 Ver pista del libro</button>
+                <span id="hintText" class="hint-text" hidden></span>
+              </div>
+            </div>
+
+            <div class="word-slots" id="wordSlots" aria-label="Palabra clave a descubrir"></div>
+
+            <div class="round-feedback" id="roundFeedback" hidden></div>
+            <button id="btnNextRound" type="button" class="btn-primary" hidden style="width:100%;">Siguiente Pregunta →</button>
+
+            <div class="keyboard-3d" id="keyboard3d" aria-label="Teclado de letras"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel lateral: Pareja y Bitácora -->
+      <aside class="control-panel">
+        <section class="panel-card players-card" aria-label="Marcador de pareja">
+          <div class="card-head">
+            <h2>👥 Pareja en Juego</h2>
+            <span id="modeBadge" class="mode-pill">Modo Misión</span>
+          </div>
+
+          <div class="player-box active" id="cardP1">
+            <div class="player-avatar p1" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="26" height="26"><path d="M29 7h6v5h5v5h-5v4h-6v-4h-5v-5h5z" fill="#fde047"/><path d="M21 22c0-4 22-4 22 0l-3 18c2 5 5 8 7 12H17c2-4 5-7 7-12z" fill="#ffffff"/><rect x="15" y="50" width="34" height="6" rx="3" fill="#fde047"/></svg>
+            </div>
+            <div class="player-info">
+              <strong id="nameP1">Jugador 1</strong>
+              <span id="metaP1">0 rondas · 0 pts</span>
+            </div>
+            <div class="player-turn-tag" id="turnP1">TU TURNO</div>
+          </div>
+
+          <div class="player-box" id="cardP2">
+            <div class="player-avatar p2" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="26" height="26"><path d="M18 17l7 7 7-11 7 11 7-7-3 11H21z" fill="#fde047"/><path d="M22 28h20l-2 13c2 5 5 8 7 11H17c2-3 5-6 7-11z" fill="#ffffff"/><rect x="15" y="50" width="34" height="6" rx="3" fill="#fde047"/></svg>
+            </div>
+            <div class="player-info">
+              <strong id="nameP2">Jugador 2</strong>
+              <span id="metaP2">0 rondas · 0 pts</span>
+            </div>
+            <div class="player-turn-tag" id="turnP2">EN ESPERA</div>
+          </div>
+        </section>
+
+        <section class="panel-card rules-mini">
+          <h2>📜 Reglas del Ahorcado</h2>
+          <ul>
+            <li>Respondan con una <strong>palabra clave</strong> de Tecnología.</li>
+            <li>Cada letra incorrecta arma la horca: <strong>Base → Mástil → Travesaño → Cuerda → Cabeza → Cuerpo → Brazos → Piernas</strong>.</li>
+            <li>Si el cuerpo queda completo (9.° error), <strong>pierde quien cometió el último error</strong>.</li>
+          </ul>
+        </section>
+
+        <section class="panel-card log-card">
+          <div class="card-head">
+            <h2>📖 Bitácora</h2>
+          </div>
+          <ul class="turn-log" id="turnLog">
+            <li>¡Bienvenidos! Elijan una letra en el teclado 3D o con su teclado físico.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Diálogo de Inicio -->
+  <dialog id="setupDialog" class="game-dialog" aria-labelledby="setupTitle" closedby="none">
+    <div class="dialog-body">
+      <span class="dialog-badge">DE LO HUMANO Y LO COMUNITARIO • TECNOLOGÍA</span>
+      <h1 id="setupTitle" class="dialog-title">El Ahorcado Tecnológico 3D</h1>
+      <p class="dialog-sub">
+        100 preguntas con palabras clave de los libros de Tecnología (1.°, 2.° y 3.° CONALITEG). Jueguen en pareja evitando completar la figura del ahorcado.
+      </p>
+
+      <div class="two-cols" style="margin-bottom:0.85rem;">
+        <div class="form-row">
+          <label for="setupGradeFilter">Grado del libro</label>
+          <select id="setupGradeFilter" class="field-input">
+            <option value="ALL">Todos (1.°, 2.° y 3.° · 100 preguntas)</option>
+            <option value="1.°">1.° Secundaria (Colección Ximhai)</option>
+            <option value="2.°">2.° Secundaria (Colección Sk´asolil)</option>
+            <option value="3.°">3.° Secundaria (Colección Nanahuatzin)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="setupRoundCount">Rondas de la partida</label>
+          <select id="setupRoundCount" class="field-input">
+            <option value="5">5 Rondas (Rápida)</option>
+            <option value="10">10 Rondas (Reto)</option>
+            <option value="20">20 Rondas (Maratón)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mode-tablist" role="tablist" aria-label="Modalidad de juego">
+        <button type="button" role="tab" id="tabSetupMission" class="mode-tab" aria-selected="true">🚀 Modo Misión (Con registro)</button>
+        <button type="button" role="tab" id="tabSetupPractice" class="mode-tab" aria-selected="false">🧪 Zona de Pruebas (Sin registro)</button>
+      </div>
+
+      <div id="panelSetupMission" role="tabpanel" aria-labelledby="tabSetupMission" class="setup-box">
+        <div class="form-row">
+          <label for="setupGroup">1. Grupo (EST 41)</label>
+          <select id="setupGroup" class="field-input">
+            <option value="">-- Elige tu grupo --</option>
+            <option value="1A">1.º A</option>
+            <option value="1B">1.º B</option>
+            <option value="2B">2.º B</option>
+            <option value="3C">3.º C</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="setupP1Select">2. Jugador 1 ♔ (Lista de asistencia)</label>
+          <select id="setupP1Select" class="field-input" disabled>
+            <option value="">Primero elige un grupo...</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="setupP1Pass">3. Contraseña de Jugador 1 (Clave corta)</label>
+          <input id="setupP1Pass" type="password" class="field-input" placeholder="Ej. ARP1A01" autocomplete="off" style="text-transform:uppercase;" />
+        </div>
+        <div class="form-row">
+          <label for="setupP2Select">4. Jugador 2 ♕ (Pareja)</label>
+          <select id="setupP2Select" class="field-input" disabled>
+            <option value="">Primero elige un grupo...</option>
+          </select>
+        </div>
+        <div class="form-row" id="setupP2PassWrapper" hidden>
+          <label for="setupP2Pass">5. Contraseña de Jugador 2 (Clave corta)</label>
+          <input id="setupP2Pass" type="password" class="field-input" placeholder="Ej. ARP1A02" autocomplete="off" style="text-transform:uppercase;" />
+        </div>
+        <div id="setupAuthError" class="error-msg" hidden></div>
+      </div>
+
+      <div id="panelSetupPractice" role="tabpanel" aria-labelledby="tabSetupPractice" class="setup-box practice" hidden>
+        <p class="practice-note">
+          🧪 <strong>Zona de Pruebas Libre:</strong> Jueguen en pareja sin contraseña y sin iniciar registro en la Base Maestra.
+        </p>
+        <div class="two-cols">
+          <div class="form-row">
+            <label for="practiceP1Name">Nombre Jugador 1 ♔</label>
+            <input id="practiceP1Name" type="text" class="field-input" value="Jugador 1" maxlength="28" />
+          </div>
+          <div class="form-row">
+            <label for="practiceP2Name">Nombre Jugador 2 ♕</label>
+            <input id="practiceP2Name" type="text" class="field-input" value="Jugador 2" maxlength="28" />
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="btnStartMatch" type="button" class="btn-primary" autofocus>🪢 Comenzar Partida en Pareja</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Diálogo de Fin de Partida -->
+  <dialog id="victoryDialog" class="game-dialog" aria-labelledby="vTitle" closedby="closerequest">
+    <div class="dialog-body" style="text-align:center;">
+      <span class="dialog-badge">🏆 PARTIDA FINALIZADA</span>
+      <h1 id="vTitle" class="dialog-title">¡Resultado Final!</h1>
+      <p id="vSubtitle" class="dialog-sub"></p>
+      <div class="victory-stats" id="vStats"></div>
+      <div id="vSyncStatus" class="sync-pill"></div>
+      <div class="dialog-actions" style="justify-content:center;">
+        <button id="btnPlayAgain" type="button" class="btn-primary">🔄 Jugar otra vez</button>
+        <a href="../aprende-jugando.html" class="btn-back">← Volver a Aprende Jugando</a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../assets/leaderboard.js"></script>
+  <script src="data.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
