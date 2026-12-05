@@ -214,72 +214,36 @@
           </div>
         </div>
 
-        <!-- ESCENA 2: AUTOMATIZACIÓN -->
+        <!-- ESCENA 2: AUTOMATIZACIÓN (3D + FLUJOS ANIMADOS) -->
         <div id="panelAuto" role="tabpanel" aria-labelledby="tabAuto" hidden>
-          <svg viewBox="0 0 680 420" class="w-full h-auto rounded-2xl border border-indigo-100 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900" aria-label="Animación de automatización, sensores e IA">
-            <path d="M180 180 L280 180" stroke="#38bdf8" stroke-width="5" class="anim-flow"/>
-            <path d="M400 180 L490 180" stroke="#a855f7" stroke-width="5" class="anim-flow"/>
-            <path d="M340 240 L340 310" stroke="#34d399" stroke-width="5" class="anim-flow"/>
-
-            <!-- 1. Sensores -->
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="sensores" aria-label="Sensores">
-              <rect x="64" y="128" width="120" height="104" rx="18" fill="#0284c7" stroke="#7dd3fc" stroke-width="3" class="hs-ring"/>
-              <circle cx="124" cy="172" r="22" fill="#e0f2fe" class="anim-pulse-soft"/>
-              <text x="124" y="216" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">SENSORES</text>
-            </g>
-
-            <!-- 2. Controlador / IA -->
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="ia" aria-label="Controlador e Inteligencia Artificial">
-              <rect x="276" y="120" width="128" height="120" rx="20" fill="#7c3aed" stroke="#ddd6fe" stroke-width="3" class="hs-ring"/>
-              <text x="340" y="176" text-anchor="middle" font-size="28" class="anim-pulse-soft">🧠</text>
-              <text x="340" y="216" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">CONTROL / IA</text>
-            </g>
-
-            <!-- 3. Actuadores / Robótica -->
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="actuadores" aria-label="Actuadores y Robótica">
-              <rect x="490" y="128" width="126" height="104" rx="18" fill="#e11d48" stroke="#fecdd3" stroke-width="3" class="hs-ring"/>
-              <text x="553" y="176" text-anchor="middle" font-size="28" class="anim-float">🦾</text>
-              <text x="553" y="216" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">ACTUADORES</text>
-            </g>
-
-            <!-- 4. Impresión 3D y Simulación -->
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="impresion3d" aria-label="Impresión 3D y Simulación">
-              <rect x="235" y="302" width="210" height="78" rx="16" fill="#059669" stroke="#a7f3d0" stroke-width="3" class="hs-ring"/>
-              <text x="340" y="338" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">🖨️ Impresión 3D y Simulación</text>
-              <text x="340" y="360" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="700">Prototipos capa por capa</text>
-            </g>
-          </svg>
+          <div class="sustain-stage" style="background:#0f172a; border-color:#c7d2fe;" aria-label="Animación 3D de automatización, sensores e IA">
+            <img src="./assets/nanahuatzin-automatizacion-3d.jpg" alt="Ilustración 3D de automatización: sensores, controlador de IA, brazo robótico actuador e impresora 3D" />
+            <svg viewBox="0 0 680 382" class="sustain-overlay" aria-hidden="true">
+              <path d="M180 218 L296 146" fill="none" stroke="rgba(56, 189, 248, 0.85)" stroke-width="3" class="anim-flow" />
+              <path d="M392 146 L488 212" fill="none" stroke="rgba(168, 85, 247, 0.85)" stroke-width="3" class="anim-flow" />
+              <path d="M180 232 L288 300" fill="none" stroke="rgba(56, 189, 248, 0.75)" stroke-width="3" class="anim-flow" />
+              <path d="M402 300 L504 234" fill="none" stroke="rgba(52, 211, 153, 0.85)" stroke-width="3" class="anim-flow" />
+            </svg>
+            <button type="button" class="sustain-pin" data-topic="sensores" style="left: 19%; top: 84%;" aria-label="Sensores de Entrada">Sensores</button>
+            <button type="button" class="sustain-pin" data-topic="ia" style="left: 52%; top: 7%;" aria-label="Controlador e Inteligencia Artificial">Control / IA</button>
+            <button type="button" class="sustain-pin" data-topic="actuadores" style="left: 82%; top: 84%;" aria-label="Actuadores y Robótica">Actuadores</button>
+            <button type="button" class="sustain-pin" data-topic="impresion3d" style="left: 51%; top: 94%;" aria-label="Impresión 3D y Simulación">Impresión 3D</button>
+          </div>
         </div>
 
-        <!-- ESCENA 3: BIENESTAR E INCLUSIÓN -->
+        <!-- ESCENA 3: BIENESTAR E INCLUSIÓN (3D + FLUJOS ANIMADOS) -->
         <div id="panelSocial" role="tabpanel" aria-labelledby="tabSocial" hidden>
-          <svg viewBox="0 0 680 420" class="w-full h-auto rounded-2xl border border-rose-100 bg-gradient-to-br from-rose-50 via-purple-50 to-sky-50" aria-label="Animación de inclusión, ciudadanía digital y bienestar">
-            <circle cx="340" cy="210" r="126" fill="none" stroke="#c084fc" stroke-width="4" class="anim-flow"/>
-
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="inclusion" aria-label="Inclusión y Accesibilidad">
-              <rect x="255" y="38" width="170" height="78" rx="16" fill="#0284c7" stroke="#bae6fd" stroke-width="3" class="hs-ring"/>
-              <text x="340" y="72" text-anchor="middle" fill="#ffffff" font-size="20">♿🌐</text>
-              <text x="340" y="98" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Accesibilidad e Inclusión</text>
-            </g>
-
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="ciber" aria-label="Ciudadanía Digital y Privacidad">
-              <rect x="64" y="170" width="166" height="82" rx="16" fill="#7c3aed" stroke="#ddd6fe" stroke-width="3" class="hs-ring"/>
-              <text x="147" y="206" text-anchor="middle" fill="#ffffff" font-size="22" class="anim-pulse-soft">🔐</text>
-              <text x="147" y="232" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Ciberseguridad</text>
-            </g>
-
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="emprende" aria-label="Emprendimiento Comunitario">
-              <rect x="450" y="170" width="166" height="82" rx="16" fill="#f59e0b" stroke="#fef3c7" stroke-width="3" class="hs-ring"/>
-              <text x="533" y="206" text-anchor="middle" fill="#ffffff" font-size="22" class="anim-float">🚀</text>
-              <text x="533" y="232" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Emprendimiento</text>
-            </g>
-
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="bienestar" aria-label="Bienestar Comunitario">
-              <rect x="250" y="302" width="180" height="80" rx="16" fill="#e11d48" stroke="#fecdd3" stroke-width="3" class="hs-ring"/>
-              <text x="340" y="336" text-anchor="middle" fill="#ffffff" font-size="22" class="anim-pulse-soft">❤️</text>
-              <text x="340" y="362" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Bienestar Integral</text>
-            </g>
-          </svg>
+          <div class="sustain-stage" style="background:#e0e7ff; border-color:#fecdd3;" aria-label="Animación 3D de inclusión, ciudadanía digital y bienestar">
+            <img src="./assets/nanahuatzin-bienestar-3d.jpg" alt="Ilustración 3D de inclusión digital, ciberseguridad, emprendimiento comunitario y bienestar integral" />
+            <svg viewBox="0 0 680 382" class="sustain-overlay" aria-hidden="true">
+              <ellipse cx="340" cy="196" rx="195" ry="118" fill="none" stroke="rgba(168, 85, 247, 0.55)" stroke-width="2.5" class="anim-flow" />
+              <circle cx="340" cy="274" r="44" fill="none" stroke="rgba(244, 63, 94, 0.45)" stroke-width="2.5" class="anim-pulse-soft" />
+            </svg>
+            <button type="button" class="sustain-pin" data-topic="inclusion" style="left: 50%; top: 7%;" aria-label="Inclusión y Accesibilidad">Accesibilidad e Inclusión</button>
+            <button type="button" class="sustain-pin" data-topic="ciber" style="left: 20%; top: 78%;" aria-label="Ciudadanía Digital y Privacidad">Ciberseguridad</button>
+            <button type="button" class="sustain-pin" data-topic="emprende" style="left: 80%; top: 78%;" aria-label="Emprendimiento Comunitario">Emprendimiento</button>
+            <button type="button" class="sustain-pin" data-topic="bienestar" style="left: 50%; top: 93%;" aria-label="Bienestar Comunitario">Bienestar Integral</button>
+          </div>
         </div>
 
         <div id="quickChips" class="mt-4 flex flex-wrap gap-2"></div>
