@@ -47,6 +47,72 @@
       stroke: #059669;
       stroke-width: 4;
     }
+    .sustain-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid #d1fae5;
+      background: #e0f2fe;
+    }
+    .sustain-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sustain-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .sustain-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow:
+        0 1px 3px rgba(2, 6, 23, 0.98),
+        0 0 8px rgba(2, 6, 23, 0.92),
+        1px 1px 0 rgba(2, 6, 23, 0.95),
+        -1px -1px 0 rgba(2, 6, 23, 0.95);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .sustain-pin::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 1.5px rgba(2, 6, 23, 0.9);
+      flex-shrink: 0;
+    }
+    .sustain-pin:hover,
+    .sustain-pin:focus-visible {
+      transform: translate(-50%, -50%) scale(1.08);
+      color: #7dd3fc;
+      outline: none;
+      z-index: 20;
+    }
+    .sustain-pin.is-selected {
+      transform: translate(-50%, -50%) scale(1.1);
+      color: #fde047;
+      border-bottom-color: #fde047;
+      z-index: 25;
+    }
 
     @media (prefers-reduced-motion: no-preference) {
       .anim-spin-slow {
@@ -131,48 +197,21 @@
           <span id="exploredCounter" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">1 / 4 explorados</span>
         </div>
 
-        <!-- ESCENA 1: SUSTENTABILIDAD -->
+        <!-- ESCENA 1: SUSTENTABILIDAD (3D + FLUJOS ANIMADOS) -->
         <div id="panelSustain" role="tabpanel" aria-labelledby="tabSustain">
-          <svg viewBox="0 0 680 420" class="w-full h-auto rounded-2xl border border-emerald-100 bg-gradient-to-b from-sky-50 via-emerald-50/40 to-amber-50/50" aria-label="Animación de energías limpias y sustentabilidad">
-            <!-- Flujos animados -->
-            <path d="M180 120 Q250 180 280 260" fill="none" stroke="#f59e0b" stroke-width="4" class="anim-flow"/>
-            <path d="M510 210 Q430 240 360 270" fill="none" stroke="#0ea5e9" stroke-width="4" class="anim-flow"/>
-            <path d="M250 320 L420 320" fill="none" stroke="#10b981" stroke-width="4" class="anim-flow"/>
-
-            <!-- 1. Sol y Panel Solar -->
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="solar" aria-label="Energía Solar y Paneles">
-              <circle cx="110" cy="86" r="34" fill="#fbbf24" class="anim-pulse-soft"/>
-              <rect x="76" y="210" width="128" height="72" rx="10" fill="#0369a1" stroke="#bae6fd" stroke-width="3" class="hs-ring"/>
-              <path d="M84 234h112M84 258h112M118 210v72M162 210v72" stroke="#7dd3fc" stroke-width="2"/>
-              <text x="140" y="302" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="800">Energía Solar</text>
-            </g>
-
-            <!-- 2. Aerogenerador Eólico -->
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="eolica" aria-label="Energía Eólica">
-              <rect x="514" y="148" width="14" height="145" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
-              <g class="anim-spin-slow">
-                <path d="M521 150 L521 82 Q532 108 521 150 Z" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
-                <path d="M521 150 L580 184 Q552 184 521 150 Z" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
-                <path d="M521 150 L462 184 Q490 160 521 150 Z" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
-              </g>
-              <circle cx="521" cy="150" r="10" fill="#0284c7" class="hs-ring"/>
-              <text x="521" y="314" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="800">Energía Eólica</text>
-            </g>
-
-            <!-- 3. Ciclo de Vida / 3R -->
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="ciclo" aria-label="Ciclo de Vida y Obsolescencia">
-              <circle cx="320" cy="276" r="54" fill="#d1fae5" stroke="#059669" stroke-width="3" class="hs-ring"/>
-              <text x="320" y="270" text-anchor="middle" fill="#065f46" font-size="22">♻️</text>
-              <text x="320" y="294" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">Ciclo de Vida</text>
-            </g>
-
-            <!-- 4. Biomímesis -->
-            <g class="hotspot-group anim-float" tabindex="0" role="button" data-topic="biomimesis" aria-label="Biomímesis">
-              <rect x="242" y="54" width="156" height="82" rx="16" fill="#ffffff" stroke="#8b5cf6" stroke-width="2.5" class="hs-ring"/>
-              <text x="320" y="92" text-anchor="middle" font-size="24">🍃⚙️🚄</text>
-              <text x="320" y="118" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Biomímesis</text>
-            </g>
-          </svg>
+          <div class="sustain-stage" aria-label="Animación 3D de energías limpias y sustentabilidad">
+            <img src="./assets/nanahuatzin-sustentabilidad-3d.jpg" alt="Ilustración 3D de energías sustentables: energía solar, biomímesis, ciclo de vida y energía eólica" />
+            <svg viewBox="0 0 680 382" class="sustain-overlay" aria-hidden="true">
+              <circle cx="98" cy="86" r="46" fill="none" stroke="rgba(253, 224, 71, 0.6)" stroke-width="3" class="anim-pulse-soft" />
+              <path d="M110 132 L148 214" fill="none" stroke="rgba(251, 191, 36, 0.8)" stroke-width="3" class="anim-flow" />
+              <path d="M210 296 Q256 322 292 316" fill="none" stroke="rgba(56, 189, 248, 0.85)" stroke-width="3" class="anim-flow" />
+              <path d="M556 266 Q486 314 410 314" fill="none" stroke="rgba(16, 185, 129, 0.85)" stroke-width="3" class="anim-flow" />
+            </svg>
+            <button type="button" class="sustain-pin" data-topic="solar" style="left: 22%; top: 90%;" aria-label="Energía Solar y Paneles">Energía Solar</button>
+            <button type="button" class="sustain-pin" data-topic="biomimesis" style="left: 50%; top: 8%;" aria-label="Biomímesis">Biomímesis</button>
+            <button type="button" class="sustain-pin" data-topic="ciclo" style="left: 52%; top: 94%;" aria-label="Ciclo de Vida y Obsolescencia">Ciclo de Vida</button>
+            <button type="button" class="sustain-pin" data-topic="eolica" style="left: 83%; top: 82%;" aria-label="Energía Eólica">Energía Eólica</button>
+          </div>
         </div>
 
         <!-- ESCENA 2: AUTOMATIZACIÓN -->
@@ -403,7 +442,7 @@
         $('detailDesc').textContent = item.desc;
         $('detailBookRef').textContent = item.bookRef;
 
-        document.querySelectorAll('.hotspot-group').forEach((g) => {
+        document.querySelectorAll('.hotspot-group, .sustain-pin').forEach((g) => {
           g.classList.toggle('is-selected', g.dataset.topic === item.id);
         });
         document.querySelectorAll('[data-chip]').forEach((b) => {
@@ -448,7 +487,7 @@
       $('tabAuto').addEventListener('click', () => switchTab('auto'));
       $('tabSocial').addEventListener('click', () => switchTab('social'));
 
-      document.querySelectorAll('.hotspot-group').forEach((el) => {
+      document.querySelectorAll('.hotspot-group, .sustain-pin').forEach((el) => {
         el.addEventListener('click', () => selectTopic(el.dataset.topic));
         el.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
