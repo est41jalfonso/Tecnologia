@@ -28,25 +28,55 @@
       inset: auto 14% 0;
       border-block-end: 3px solid #0284c7;
     }
-    .hotspot-group {
-      cursor: pointer;
-      transition: transform 0.18s ease, filter 0.18s ease;
-      transform-box: fill-box;
-      transform-origin: center;
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+      background: #e0f2fe;
     }
-    .hotspot-group:hover,
-    .hotspot-group:focus-visible {
-      filter: drop-shadow(0 6px 12px rgba(2, 132, 199, 0.35));
-      transform: scale(1.035);
+    .stage-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+    }
+    .hotspot-pin:hover,
+    .hotspot-pin:focus-visible {
+      transform: translate(-50%, -50%) scale(1.1);
+      z-index: 20;
       outline: none;
     }
-    .hotspot-group.is-selected {
-      filter: drop-shadow(0 0 14px rgba(14, 165, 233, 0.65));
+    .hotspot-pin.is-selected {
+      transform: translate(-50%, -50%) scale(1.14);
+      box-shadow: 0 0 0 3px #0f172a, 0 8px 18px rgba(15, 23, 42, 0.35);
+      z-index: 25;
     }
-    .hotspot-group.is-selected .hs-ring {
-      stroke: #0284c7;
-      stroke-width: 4;
+    .hotspot-pin.is-dimmed {
+      opacity: 0.28;
     }
+    .pin-entrada { background: #059669; color: #ffffff; }
+    .pin-salida { background: #0284c7; color: #ffffff; }
+    .pin-mixto { background: #7c3aed; color: #ffffff; }
+    .pin-proceso { background: #d97706; color: #ffffff; }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
@@ -59,7 +89,7 @@
         </div>
         <div>
           <strong class="font-display text-base sm:text-lg text-slate-900 block leading-tight">Componentes de la Computadora • Misión 02</strong>
-          <span class="text-xs font-semibold text-slate-600">Secundaria Técnica N° 41 · Tecnología con Énfasis en Informática</span>
+          <span class="text-xs font-semibold text-slate-600">Secundaria Técnica N° 41 · Entrada, Salida y Hardware Interno 3D</span>
         </div>
       </div>
       <a href="secundaria-est41.html#misiones-grid" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors">
@@ -74,11 +104,11 @@
     <section class="bg-white rounded-3xl border-2 border-sky-200 shadow-sm p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
       <div class="space-y-2 max-w-2xl">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-extrabold text-xs uppercase tracking-wider">
-          Explorador Interactivo 3D
+          Explorador Interactivo 3D • Entrada y Salida
         </span>
         <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Conoce tu Computadora por Fuera y por Dentro</h1>
         <p class="text-sm sm:text-base text-slate-700">
-          Da clic sobre cualquier componente en el dibujo o en los botones de abajo para descubrir su <strong>nombre</strong>, <strong>clasificación</strong> y <strong>función principal</strong>.
+          Da clic sobre cualquier componente en la imagen 3D o usa los filtros de <strong>Entrada</strong> y <strong>Salida</strong> para descubrir su nombre, función y por qué pertenece a esa categoría.
         </p>
       </div>
 
@@ -92,199 +122,66 @@
       </div>
     </section>
 
-    <!-- Área Interactiva Principal: Dibujo 3D a la izquierda + Tarjeta de Información a la derecha -->
+    <!-- Área Interactiva Principal -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Lienzo SVG Interactivo -->
-      <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-3">
-          <h2 id="diagramTitle" class="font-display text-lg font-bold text-slate-900">🖥️ Vista Externa (Periféricos de la Computadora)</h2>
-          <span id="exploredCounter" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">0 / 8 explorados</span>
+      <!-- Escenario 3D Interactivo -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="diagramTitle" class="font-display text-lg font-bold text-slate-900">🖥️ Vista Externa (Periféricos de Entrada y Salida)</h2>
+          <span id="exploredCounter" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">1 / 8 explorados</span>
         </div>
 
-        <!-- PANEL 1: COMPONENTES EXTERNOS (SVG 3D PASTEL) -->
+        <!-- Filtro de Entrada / Salida -->
+        <div class="flex flex-wrap items-center gap-2 text-xs" role="group" aria-label="Filtrar por tipo de flujo">
+          <span class="font-extrabold text-slate-600 uppercase tracking-wider mr-1">Filtrar:</span>
+          <button type="button" data-io-filter="all" class="px-2.5 py-1 rounded-full bg-slate-900 text-white font-bold cursor-pointer">Todos</button>
+          <button type="button" data-io-filter="entrada" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold cursor-pointer">📥 Entrada</button>
+          <button type="button" data-io-filter="salida" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-300 font-bold cursor-pointer">📤 Salida</button>
+          <button type="button" data-io-filter="mixto" class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-300 font-bold cursor-pointer">🔄 Entrada / Salida</button>
+          <button type="button" data-io-filter="proceso" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300 font-bold cursor-pointer">⚙️ Proceso / Soporte</button>
+        </div>
+
+        <!-- PANEL 1: EXTERNOS -->
         <div id="panelExternal" role="tabpanel" aria-labelledby="tabExternal">
-          <svg viewBox="0 0 680 440" class="w-full h-auto rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 via-indigo-50/40 to-amber-50/40" aria-label="Diagrama interactivo de componentes externos de la computadora">
-            <defs>
-              <linearGradient id="deskGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
-              <linearGradient id="monGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient>
-              <linearGradient id="caseGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
-              <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
-                <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.16"/>
-              </filter>
-            </defs>
-
-            <!-- Escritorio -->
-            <rect x="24" y="348" width="632" height="28" rx="12" fill="url(#deskGrad)" filter="url(#softShadow)"/>
-            <rect x="24" y="344" width="632" height="12" rx="6" fill="#fef3c7"/>
-
-            <!-- 1. CÁMARA WEB (arriba del monitor) -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="webcam" aria-label="Cámara Web">
-              <rect x="304" y="42" width="52" height="26" rx="10" fill="#1e293b" class="hs-ring" filter="url(#softShadow)"/>
-              <circle cx="330" cy="55" r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
-              <circle cx="332" cy="53" r="2.5" fill="#ffffff" opacity="0.8"/>
-              <text x="330" y="34" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="800">Cámara Web</text>
-            </g>
-
-            <!-- 2. MONITOR -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="monitor" aria-label="Monitor">
-              <rect x="298" y="272" width="64" height="44" rx="6" fill="#94a3b8"/>
-              <rect x="268" y="312" width="124" height="14" rx="7" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
-              <rect x="195" y="70" width="270" height="206" rx="16" fill="#1e293b" class="hs-ring" filter="url(#softShadow)"/>
-              <rect x="209" y="84" width="242" height="170" rx="10" fill="url(#monGrad)"/>
-              <circle cx="330" cy="168" r="36" fill="#ffffff" opacity="0.22"/>
-              <path d="M240 218l48-56 36 36 32-44 64 64z" fill="#bae6fd" opacity="0.7"/>
-              <text x="330" y="108" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">MONITOR</text>
-            </g>
-
-            <!-- 3. GABINETE / TORRE -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="gabinete" aria-label="Gabinete o Torre">
-              <rect x="498" y="102" width="122" height="244" rx="16" fill="url(#caseGrad)" stroke="#334155" stroke-width="2" class="hs-ring" filter="url(#softShadow)"/>
-              <rect x="514" y="122" width="90" height="22" rx="6" fill="#0f172a"/>
-              <rect x="514" y="156" width="90" height="16" rx="5" fill="#1e293b"/>
-              <circle cx="559" cy="212" r="14" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/>
-              <rect x="524" y="256" width="70" height="62" rx="8" fill="#1e293b" opacity="0.7"/>
-              <path d="M534 270h50M534 282h50M534 294h50M534 306h50" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-              <text x="559" y="92" text-anchor="middle" fill="#334155" font-size="12" font-weight="800">GABINETE</text>
-            </g>
-
-            <!-- 4. BOCINAS -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="bocinas" aria-label="Bocinas">
-              <rect x="116" y="206" width="54" height="136" rx="12" fill="#7c3aed" stroke="#4c1d95" stroke-width="2" class="hs-ring" filter="url(#softShadow)"/>
-              <circle cx="143" cy="246" r="14" fill="#ddd6fe" stroke="#4c1d95" stroke-width="2"/>
-              <circle cx="143" cy="246" r="5" fill="#4c1d95"/>
-              <circle cx="143" cy="298" r="18" fill="#c4b5fd" stroke="#4c1d95" stroke-width="2"/>
-              <circle cx="143" cy="298" r="7" fill="#4c1d95"/>
-              <text x="143" y="196" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">BOCINAS</text>
-            </g>
-
-            <!-- 5. IMPRESORA -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="impresora" aria-label="Impresora">
-              <rect x="44" y="132" width="58" height="36" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-              <rect x="28" y="162" width="90" height="58" rx="12" fill="#f43f5e" stroke="#9f1239" stroke-width="2" class="hs-ring" filter="url(#softShadow)"/>
-              <rect x="42" y="198" width="62" height="28" rx="4" fill="#ffe4e6"/>
-              <path d="M50 208h46M50 216h34" stroke="#be123c" stroke-width="2.5" stroke-linecap="round"/>
-              <text x="73" y="122" text-anchor="middle" fill="#9f1239" font-size="11" font-weight="800">IMPRESORA</text>
-            </g>
-
-            <!-- 6. MICRÓFONO -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="microfono" aria-label="Micrófono">
-              <rect x="50" y="256" width="24" height="44" rx="12" fill="#10b981" stroke="#065f46" stroke-width="2" class="hs-ring" filter="url(#softShadow)"/>
-              <path d="M42 284a20 20 0 0 0 40 0" fill="none" stroke="#065f46" stroke-width="3" stroke-linecap="round"/>
-              <path d="M62 304v28M46 332h32" stroke="#065f46" stroke-width="4" stroke-linecap="round"/>
-              <text x="62" y="246" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">MICRÓFONO</text>
-            </g>
-
-            <!-- 7. TECLADO -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="teclado" aria-label="Teclado">
-              <rect x="192" y="330" width="210" height="46" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="2" class="hs-ring" filter="url(#softShadow)"/>
-              <rect x="204" y="338" width="186" height="9" rx="3" fill="#94a3b8"/>
-              <rect x="204" y="351" width="186" height="9" rx="3" fill="#94a3b8"/>
-              <rect x="242" y="363" width="110" height="7" rx="3" fill="#64748b"/>
-              <text x="297" y="395" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="800">TECLADO</text>
-            </g>
-
-            <!-- 8. RATÓN (MOUSE) -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="raton" aria-label="Ratón o Mouse">
-              <rect x="424" y="328" width="44" height="58" rx="22" fill="#fb7185" stroke="#9f1239" stroke-width="2" class="hs-ring" filter="url(#softShadow)"/>
-              <path d="M446 328v24M424 352h44" stroke="#9f1239" stroke-width="2"/>
-              <rect x="443" y="336" width="6" height="11" rx="3" fill="#ffffff"/>
-              <text x="446" y="405" text-anchor="middle" fill="#9f1239" font-size="12" font-weight="800">RATÓN</text>
-            </g>
-          </svg>
+          <div class="stage-wrap" id="stageExternal">
+            <img src="./assets/pc-componentes-externos-banana.jpg" alt="Computadora de escritorio 3D con periféricos externos: monitor, cámara web, teclado, ratón, bocinas, micrófono, impresora y gabinete" />
+          </div>
         </div>
 
-        <!-- PANEL 2: COMPONENTES INTERNOS (SVG 3D PASTEL) -->
+        <!-- PANEL 2: INTERNOS -->
         <div id="panelInternal" role="tabpanel" aria-labelledby="tabInternal" hidden>
-          <svg viewBox="0 0 680 440" class="w-full h-auto rounded-2xl border border-indigo-100 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950" aria-label="Diagrama interactivo de componentes internos de la computadora">
-            <!-- Gabinete abierto -->
-            <rect x="36" y="24" width="608" height="392" rx="20" fill="#1e293b" stroke="#475569" stroke-width="4"/>
-
-            <!-- 1. TARJETA MADRE (Placa Base) -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="motherboard" aria-label="Tarjeta Madre">
-              <rect x="64" y="46" width="380" height="256" rx="14" fill="#065f46" stroke="#34d399" stroke-width="2.5" class="hs-ring"/>
-              <path d="M84 74h120M84 274h280M410 70v200" stroke="#10b981" stroke-width="2" opacity="0.45"/>
-              <text x="254" y="70" text-anchor="middle" fill="#a7f3d0" font-size="13" font-weight="800">TARJETA MADRE (MOTHERBOARD)</text>
-            </g>
-
-            <!-- 2. PROCESADOR (CPU) -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="cpu" aria-label="Procesador CPU">
-              <rect x="132" y="108" width="96" height="96" rx="12" fill="#0284c7" stroke="#bae6fd" stroke-width="3" class="hs-ring"/>
-              <rect x="150" y="126" width="60" height="60" rx="8" fill="#e0f2fe"/>
-              <text x="180" y="160" text-anchor="middle" fill="#0c4a6e" font-size="16" font-weight="900">CPU</text>
-              <text x="180" y="220" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">Procesador</text>
-            </g>
-
-            <!-- 3. SISTEMA DE ENFRIAMIENTO (DISIPADOR / VENTILADOR) -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="cooler" aria-label="Sistema de Enfriamiento">
-              <circle cx="96" cy="156" r="30" fill="#475569" stroke="#cbd5e1" stroke-width="2.5" class="hs-ring"/>
-              <circle cx="96" cy="156" r="10" fill="#38bdf8"/>
-              <path d="M96 130c8 8 8 18 0 26M122 156c-8 8-18 8-26 0M96 182c-8-8-8-18 0-26M70 156c8-8 18-8 26 0" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
-              <text x="96" y="200" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="800">Ventilador</text>
-            </g>
-
-            <!-- 4. MEMORIA RAM -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="ram" aria-label="Memoria RAM">
-              <rect x="266" y="88" width="32" height="118" rx="6" fill="#8b5cf6" stroke="#ddd6fe" stroke-width="2.5" class="hs-ring"/>
-              <rect x="308" y="88" width="32" height="118" rx="6" fill="#a855f7" stroke="#ddd6fe" stroke-width="2.5" class="hs-ring"/>
-              <text x="303" y="222" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="800">Memoria RAM</text>
-            </g>
-
-            <!-- 5. TARJETA GRÁFICA (GPU) -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="gpu" aria-label="Tarjeta Gráfica GPU">
-              <rect x="92" y="238" width="234" height="52" rx="10" fill="#e11d48" stroke="#fecdd3" stroke-width="2.5" class="hs-ring"/>
-              <circle cx="146" cy="264" r="16" fill="#881337" stroke="#fda4af" stroke-width="2"/>
-              <circle cx="212" cy="264" r="16" fill="#881337" stroke="#fda4af" stroke-width="2"/>
-              <text x="278" y="268" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">GPU</text>
-            </g>
-
-            <!-- 6. TARJETA DE RED / WI-FI -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="red" aria-label="Tarjeta de Red y Wi-Fi">
-              <rect x="358" y="232" width="74" height="52" rx="8" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2" class="hs-ring"/>
-              <path d="M380 264a16 16 0 0 1 30 0M386 270a8 8 0 0 1 18 0" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-              <text x="395" y="250" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">Wi-Fi / Red</text>
-            </g>
-
-            <!-- 7. DISCO DURO / SSD -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="almacenamiento" aria-label="Almacenamiento SSD o Disco Duro">
-              <rect x="470" y="64" width="146" height="122" rx="14" fill="#f59e0b" stroke="#fef3c7" stroke-width="2.5" class="hs-ring"/>
-              <circle cx="543" cy="118" r="28" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
-              <circle cx="543" cy="118" r="9" fill="#92400e"/>
-              <text x="543" y="170" text-anchor="middle" fill="#451a03" font-size="12" font-weight="900">SSD / DISCO DURO</text>
-            </g>
-
-            <!-- 8. FUENTE DE PODER (PSU) -->
-            <g class="hotspot-group" tabindex="0" role="button" data-comp="fuente" aria-label="Fuente de Poder">
-              <rect x="470" y="216" width="146" height="172" rx="14" fill="#334155" stroke="#94a3b8" stroke-width="2.5" class="hs-ring"/>
-              <circle cx="543" cy="284" r="34" fill="#0f172a" stroke="#fbbf24" stroke-width="3"/>
-              <path d="M548 264l-14 22h12l-6 20 16-24h-12z" fill="#fbbf24"/>
-              <text x="543" y="346" text-anchor="middle" fill="#fef08a" font-size="12" font-weight="900">FUENTE DE PODER</text>
-              <text x="543" y="364" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">Energía eléctrica</text>
-            </g>
-          </svg>
+          <div class="stage-wrap" id="stageInternal" style="background:#1e293b;">
+            <img src="./assets/pc-componentes-internos-banana.jpg" alt="Interior 3D de una computadora: tarjeta madre, procesador CPU, memoria RAM, tarjeta gráfica GPU, ventilador, Wi-Fi, SSD y fuente de poder" />
+          </div>
         </div>
 
         <!-- Botonera rápida de componentes -->
-        <div id="quickChips" class="mt-4 flex flex-wrap gap-2"></div>
+        <div id="quickChips" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- Tarjeta de Detalle del Componente Seleccionado -->
       <aside class="lg:col-span-5 bg-white rounded-3xl border-2 border-sky-300 shadow-sm p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <span id="detailBadge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold uppercase">Componente Externo</span>
-          <span id="detailType" class="px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">Salida</span>
+          <span id="detailType" class="px-3 py-1 rounded-full bg-sky-50 text-sky-900 border border-sky-200 text-xs font-extrabold">📤 Dispositivo de Salida</span>
         </div>
 
         <div class="flex items-center gap-4">
           <div id="detailIcon" class="w-16 h-16 rounded-2xl bg-sky-50 border-2 border-sky-200 flex items-center justify-center text-3xl shrink-0">🖥️</div>
           <div>
             <h2 id="detailName" class="font-display text-2xl font-bold text-slate-900 leading-tight">Monitor (Pantalla)</h2>
-            <p id="detailSub" class="text-xs font-bold text-sky-700 mt-0.5">Haz clic en cualquier parte de la computadora</p>
+            <p class="text-xs font-bold text-sky-700 mt-0.5">Componente seleccionado en el explorador 3D</p>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">¿Qué es y para qué sirve?</h3>
           <p id="detailDesc" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <div id="detailIoBox" class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-4 space-y-1.5">
+          <h3 id="detailIoTitle" class="text-xs font-extrabold uppercase tracking-wider text-sky-900">📤 ¿Por qué es un dispositivo de Salida?</h3>
+          <p id="detailIoReason" class="text-sm text-slate-900 font-medium leading-relaxed"></p>
         </div>
 
         <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-1">
@@ -303,8 +200,12 @@
             id: 'monitor',
             name: 'Monitor (Pantalla)',
             icon: '🖥️',
+            x: 50, y: 44,
             category: 'Componente Externo',
-            flow: 'Dispositivo de Salida',
+            ioType: 'salida',
+            flow: '📤 Dispositivo de Salida',
+            ioTitle: '📤 ¿Por qué es un dispositivo de Salida?',
+            ioReason: 'Porque recibe las señales digitales ya procesadas por la computadora y las saca hacia el exterior en forma de imágenes, texto y video para que el usuario las vea.',
             desc: 'Muestra visualmente toda la información que procesa la computadora: textos, imágenes, videos, programas y videojuegos.',
             tip: 'Ajusta el brillo y mantén una distancia de 50 cm para cuidar tu vista en clase.'
           },
@@ -312,53 +213,77 @@
             id: 'teclado',
             name: 'Teclado',
             icon: '⌨️',
+            x: 49, y: 84,
             category: 'Componente Externo',
-            flow: 'Dispositivo de Entrada',
-            desc: 'Permite introducir letras, números, signos y comandos mediante teclas organizadas en bloques alfanuméricos, numéricos y de función.',
+            ioType: 'entrada',
+            flow: '📥 Dispositivo de Entrada',
+            ioTitle: '📥 ¿Por qué es un dispositivo de Entrada?',
+            ioReason: 'Porque permite al usuario introducir letras, números, signos y comandos desde el exterior hacia la computadora para que los interprete.',
+            desc: 'Introduce texto y órdenes mediante teclas organizadas en bloques alfanuméricos, numéricos y de función.',
             tip: 'Practica tu postura y velocidad con KeyStrike EST 41 usando ambas manos.'
           },
           {
             id: 'raton',
             name: 'Ratón (Mouse)',
             icon: '🖱️',
+            x: 76, y: 86,
             category: 'Componente Externo',
-            flow: 'Dispositivo de Entrada',
-            desc: 'Controla el puntero en la pantalla para seleccionar iconos, abrir carpetas, arrastrar objetos y ejecutar acciones con sus botones y rueda.',
+            ioType: 'entrada',
+            flow: '📥 Dispositivo de Entrada',
+            ioTitle: '📥 ¿Por qué es un dispositivo de Entrada?',
+            ioReason: 'Porque envía hacia la computadora las coordenadas de movimiento y los clics del usuario para controlar el puntero y dar órdenes.',
+            desc: 'Controla el puntero en la pantalla para seleccionar iconos, abrir carpetas, arrastrar objetos y ejecutar acciones.',
             tip: 'El clic derecho abre menús contextuales rápidos en cualquier programa.'
           },
           {
             id: 'gabinete',
-            name: 'Gabinete o Torre (Case)',
+            name: 'Gabinete o Torre',
             icon: '🗄️',
+            x: 87, y: 53,
             category: 'Componente Externo',
-            flow: 'Protección y Estructura',
-            desc: 'Es la carcasa que protege y sostiene los componentes internos delicados (tarjeta madre, CPU, RAM y discos) y contiene los puertos frontales y botón de encendido.',
+            ioType: 'proceso',
+            flow: '⚙️ Soporte y Protección',
+            ioTitle: '⚙️ ¿Qué función cumple respecto a Entrada y Salida?',
+            ioReason: 'No es un periférico de entrada ni de salida por sí solo: es la estructura que protege el hardware interno y ofrece los puertos USB, audio y video para conectar periféricos.',
+            desc: 'Carcasa que protege y sostiene los componentes internos delicados (tarjeta madre, CPU, RAM y discos) e incluye el botón de encendido.',
             tip: 'Nunca obstruyas las rejillas de ventilación del gabinete para evitar sobrecalentamiento.'
           },
           {
             id: 'bocinas',
             name: 'Bocinas / Audífonos',
             icon: '🔊',
+            x: 25, y: 64,
             category: 'Componente Externo',
-            flow: 'Dispositivo de Salida',
-            desc: 'Transforman las señales digitales de audio de la computadora en sonido audible para escuchar música, videos o alertas.',
+            ioType: 'salida',
+            flow: '📤 Dispositivo de Salida',
+            ioTitle: '📤 ¿Por qué es un dispositivo de Salida?',
+            ioReason: 'Porque extrae señales digitales de audio desde la computadora y las convierte en ondas sonoras hacia el usuario.',
+            desc: 'Transforman las señales de audio de la computadora en sonido audible para escuchar música, videos o alertas.',
             tip: 'En el taller escolar usa volumen moderado para no distraer a tus compañeros.'
           },
           {
             id: 'impresora',
             name: 'Impresora / Multifuncional',
             icon: '🖨️',
+            x: 16, y: 40,
             category: 'Componente Externo',
-            flow: 'Salida / Entrada',
-            desc: 'Plasma documentos digitales e imágenes sobre papel; si incluye escáner, también digitaliza hojas físicas hacia la computadora.',
+            ioType: 'mixto',
+            flow: '🔄 Entrada / Salida',
+            ioTitle: '🔄 ¿Por qué es de Entrada y Salida (Mixto)?',
+            ioReason: 'Es de SALIDA cuando imprime documentos digitales en papel, y es de ENTRADA cuando su escáner digitaliza una hoja física hacia la computadora.',
+            desc: 'Plasma documentos digitales e imágenes sobre papel y, en modelos multifuncionales, también digitaliza documentos físicos.',
             tip: 'Antes de imprimir, usa "Vista previa" para ahorrar papel y tinta.'
           },
           {
             id: 'webcam',
-            name: 'Cámara Web (Webcam)',
+            name: 'Cámara Web',
             icon: '📷',
+            x: 50, y: 16,
             category: 'Componente Externo',
-            flow: 'Dispositivo de Entrada',
+            ioType: 'entrada',
+            flow: '📥 Dispositivo de Entrada',
+            ioTitle: '📥 ¿Por qué es un dispositivo de Entrada?',
+            ioReason: 'Porque captura luz, rostros e imágenes del entorno físico y los envía en formato digital hacia la computadora.',
             desc: 'Captura video e imágenes en tiempo real para videollamadas educativas, grabaciones y proyectos multimedia.',
             tip: 'Cubre o desconecta tu cámara cuando no la estés usando para proteger tu privacidad.'
           },
@@ -366,96 +291,182 @@
             id: 'microfono',
             name: 'Micrófono',
             icon: '🎙️',
+            x: 13, y: 75,
             category: 'Componente Externo',
-            flow: 'Dispositivo de Entrada',
-            desc: 'Convierte la voz y sonidos del entorno en señales digitales para grabar audios, narrar presentaciones o comunicarse en línea.',
+            ioType: 'entrada',
+            flow: '📥 Dispositivo de Entrada',
+            ioTitle: '📥 ¿Por qué es un dispositivo de Entrada?',
+            ioReason: 'Porque capta vibraciones de voz y sonido del exterior y las introduce como audio digital a la computadora.',
+            desc: 'Convierte la voz y sonidos del entorno en señales digitales para grabar audios o comunicarse en línea.',
             tip: 'Habla a unos 15 cm del micrófono para que tu voz se escuche clara sin ruido.'
           }
         ],
         internal: [
           {
             id: 'motherboard',
-            name: 'Tarjeta Madre (Motherboard)',
+            name: 'Tarjeta Madre',
+            shortLabel: 'Tarjeta Madre',
             icon: '🟩',
+            x: 22, y: 74,
             category: 'Componente Interno',
-            flow: 'Comunicación Central',
-            desc: 'Es el circuito impreso principal donde se conectan y comunican todos los demás componentes: procesador, memoria RAM, almacenamiento y puertos.',
+            ioType: 'proceso',
+            flow: '⚙️ Interconexión Central',
+            ioTitle: '⚙️ ¿Cómo se relaciona con Entrada y Salida?',
+            ioReason: 'Es la autopista central donde se conectan tanto los buses internos (CPU, RAM) como los controladores de todos los puertos de entrada y salida.',
+            desc: 'Circuito impreso principal donde se conectan y comunican todos los componentes de la computadora.',
             tip: 'Sus pistas de cobre transportan datos y energía entre todas las piezas de la PC.'
           },
           {
             id: 'cpu',
             name: 'Procesador (CPU)',
+            shortLabel: 'CPU',
             icon: '🧠',
+            x: 41, y: 23,
             category: 'Componente Interno',
-            flow: 'Procesamiento',
-            desc: 'Es el "cerebro" de la computadora: interpreta las instrucciones de los programas y realiza millones de cálculos por segundo.',
+            ioType: 'proceso',
+            flow: '⚙️ Procesamiento',
+            ioTitle: '⚙️ ¿Qué hace entre la Entrada y la Salida?',
+            ioReason: 'Recibe los datos enviados por los dispositivos de entrada, realiza los cálculos e instrucciones del programa y genera los resultados para los dispositivos de salida.',
+            desc: 'Es el "cerebro" de la computadora: interpreta instrucciones y realiza millones de cálculos por segundo.',
             tip: 'Su velocidad se mide en gigahercios (GHz) y suele tener varios núcleos.'
           },
           {
             id: 'ram',
             name: 'Memoria RAM',
+            shortLabel: 'RAM',
             icon: '⚡',
+            x: 54, y: 37,
             category: 'Componente Interno',
-            flow: 'Memoria Temporal',
-            desc: 'Almacena temporalmente los programas y datos que estás usando en este momento para que la CPU acceda a ellos de inmediato.',
+            ioType: 'proceso',
+            flow: '⚙️ Memoria Temporal',
+            ioTitle: '⚙️ ¿Qué papel cumple en el flujo de datos?',
+            ioReason: 'Guarda temporalmente los datos recién ingresados y las instrucciones activas mientras el procesador trabaja en ellos, antes de mostrarlos o guardarlos.',
+            desc: 'Almacena temporalmente los programas y datos que estás usando en este momento para acceso ultrarrápido.',
             tip: 'Es memoria volátil: al apagar la computadora su contenido se borra.'
           },
           {
             id: 'almacenamiento',
             name: 'Unidad SSD / Disco Duro',
+            shortLabel: 'SSD / Disco',
             icon: '💾',
+            x: 75, y: 27,
             category: 'Componente Interno',
-            flow: 'Almacenamiento Permanente',
+            ioType: 'mixto',
+            flow: '🔄 Entrada / Salida (Datos)',
+            ioTitle: '🔄 ¿Por qué funciona como Entrada y Salida de datos?',
+            ioReason: 'Actúa como ENTRADA cuando leemos un archivo o programa guardado hacia la memoria, y como SALIDA cuando escribimos o guardamos nuevos archivos en él.',
             desc: 'Guarda de forma permanente el sistema operativo, aplicaciones, fotos, documentos y proyectos aunque apagues el equipo.',
             tip: 'Las unidades SSD son mucho más rápidas y silenciosas que los discos duros mecánicos.'
           },
           {
             id: 'fuente',
             name: 'Fuente de Poder (PSU)',
+            shortLabel: 'Fuente (PSU)',
             icon: '🔌',
+            x: 77, y: 76,
             category: 'Componente Interno',
-            flow: 'Energía Eléctrica',
-            desc: 'Convierte la corriente alterna del enchufe de pared en corriente continua regulada para alimentar de forma segura cada componente.',
+            ioType: 'proceso',
+            flow: '⚙️ Energía Eléctrica',
+            ioTitle: '⚙️ ¿Por qué pertenece a Energía / Soporte?',
+            ioReason: 'Transforma la corriente eléctrica del enchufe (entrada de energía) en voltajes seguros para alimentar la tarjeta madre, discos, CPU y periféricos.',
+            desc: 'Convierte la corriente alterna de pared en corriente continua regulada para alimentar cada componente.',
             tip: 'Conecta siempre tu computadora a un regulador de voltaje para proteger la fuente.'
           },
           {
             id: 'gpu',
             name: 'Tarjeta Gráfica (GPU)',
+            shortLabel: 'Gráfica (GPU)',
             icon: '🎮',
+            x: 40, y: 55,
             category: 'Componente Interno',
-            flow: 'Procesamiento Visual',
+            ioType: 'proceso',
+            flow: '⚙️ Procesamiento Visual',
+            ioTitle: '⚙️ ¿Cómo se conecta con la Salida de video?',
+            ioReason: 'Procesa gráficos 3D, animaciones y video a alta velocidad y envía la señal final por HDMI/DisplayPort hacia el monitor (dispositivo de salida).',
             desc: 'Procesa imágenes complejas, animaciones, edición de video y gráficos 3D para enviarlos al monitor con fluidez.',
             tip: 'Es clave para diseño 3D, edición de video y videojuegos educativos.'
           },
           {
             id: 'cooler',
             name: 'Sistema de Enfriamiento',
+            shortLabel: 'Enfriamiento',
             icon: '❄️',
+            x: 20, y: 29,
             category: 'Componente Interno',
-            flow: 'Ventilación y Control Térmico',
-            desc: 'Disipadores y ventiladores que extraen el calor generado por el procesador y otros circuitos para evitar fallas por temperatura.',
+            ioType: 'proceso',
+            flow: '⚙️ Control Térmico',
+            ioTitle: '⚙️ ¿Por qué es parte del soporte interno?',
+            ioReason: 'No transmite información, sino calor: extrae el aire caliente generado por el procesador para mantener estable todo el sistema.',
+            desc: 'Disipadores y ventiladores que extraen el calor generado por el procesador y otros circuitos.',
             tip: 'El mantenimiento preventivo incluye limpiar el polvo de los ventiladores.'
           },
           {
             id: 'red',
             name: 'Tarjeta de Red / Wi-Fi',
+            shortLabel: 'Red / Wi-Fi',
             icon: '📡',
+            x: 49, y: 84,
             category: 'Componente Interno',
-            flow: 'Conectividad',
-            desc: 'Permite conectar la computadora a redes locales e internet mediante cable Ethernet o señal inalámbrica Wi-Fi.',
+            ioType: 'mixto',
+            flow: '🔄 Entrada / Salida (Red)',
+            ioTitle: '🔄 ¿Por qué es de Entrada y Salida?',
+            ioReason: 'Es de ENTRADA cuando descarga páginas web, videos o archivos desde internet, y de SALIDA cuando envía tus formularios, tareas o mensajes hacia la red.',
+            desc: 'Permite conectar la computadora a redes locales e internet mediante cable Ethernet o señal Wi-Fi.',
             tip: 'Sin este componente no podríamos acceder a las misiones en línea de la EST 41.'
           }
         ]
       };
 
+      const IO_BOX_STYLES = {
+        entrada: { box: 'rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-4 space-y-1.5', title: 'text-xs font-extrabold uppercase tracking-wider text-emerald-900', pill: 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold' },
+        salida: { box: 'rounded-2xl bg-sky-50 border-2 border-sky-200 p-4 space-y-1.5', title: 'text-xs font-extrabold uppercase tracking-wider text-sky-900', pill: 'px-3 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-xs font-extrabold' },
+        mixto: { box: 'rounded-2xl bg-purple-50 border-2 border-purple-200 p-4 space-y-1.5', title: 'text-xs font-extrabold uppercase tracking-wider text-purple-900', pill: 'px-3 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300 text-xs font-extrabold' },
+        proceso: { box: 'rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 space-y-1.5', title: 'text-xs font-extrabold uppercase tracking-wider text-amber-900', pill: 'px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold' }
+      };
+
       const explored = new Set();
       let currentTab = 'external';
+      let currentFilter = 'all';
 
       const $ = (id) => document.getElementById(id);
       const tabExt = $('tabExternal');
       const tabInt = $('tabInternal');
       const panelExt = $('panelExternal');
       const panelInt = $('panelInternal');
+
+      function renderPins(tabKey, stageId) {
+        const stage = $(stageId);
+        stage.querySelectorAll('.hotspot-pin').forEach((p) => p.remove());
+        COMPONENTS[tabKey].forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `hotspot-pin pin-${c.ioType}`;
+          btn.dataset.comp = c.id;
+          btn.dataset.io = c.ioType;
+          btn.style.left = `${c.x}%`;
+          btn.style.top = `${c.y}%`;
+          btn.textContent = `${c.icon} ${c.shortLabel || c.name.split(' (')[0]}`;
+          btn.addEventListener('click', () => selectComponent(c.id));
+          stage.appendChild(btn);
+        });
+      }
+
+      function applyFilter(filterKey) {
+        currentFilter = filterKey;
+        document.querySelectorAll('[data-io-filter]').forEach((b) => {
+          const active = b.dataset.ioFilter === filterKey;
+          b.style.outline = active ? '2px solid #0f172a' : 'none';
+          b.style.outlineOffset = '2px';
+        });
+        document.querySelectorAll('.hotspot-pin').forEach((p) => {
+          const match = filterKey === 'all' || p.dataset.io === filterKey;
+          p.classList.toggle('is-dimmed', !match);
+        });
+        document.querySelectorAll('[data-chip]').forEach((c) => {
+          const match = filterKey === 'all' || c.dataset.io === filterKey;
+          c.style.opacity = match ? '1' : '0.38';
+        });
+      }
 
       function selectComponent(compId) {
         const list = COMPONENTS[currentTab];
@@ -466,15 +477,20 @@
         const countInTab = list.filter((c) => explored.has(`${currentTab}:${c.id}`)).length;
         $('exploredCounter').textContent = `${countInTab} / ${list.length} explorados`;
 
+        const style = IO_BOX_STYLES[item.ioType] || IO_BOX_STYLES.proceso;
         $('detailBadge').textContent = item.category;
         $('detailType').textContent = item.flow;
+        $('detailType').className = style.pill;
         $('detailIcon').textContent = item.icon;
         $('detailName').textContent = item.name;
-        $('detailSub').textContent = 'Componente seleccionado';
         $('detailDesc').textContent = item.desc;
+        $('detailIoBox').className = style.box;
+        $('detailIoTitle').className = style.title;
+        $('detailIoTitle').textContent = item.ioTitle;
+        $('detailIoReason').textContent = item.ioReason;
         $('detailTip').textContent = item.tip;
 
-        document.querySelectorAll('.hotspot-group').forEach((g) => {
+        document.querySelectorAll('.hotspot-pin').forEach((g) => {
           g.classList.toggle('is-selected', g.dataset.comp === item.id);
         });
         document.querySelectorAll('[data-chip]').forEach((b) => {
@@ -488,7 +504,7 @@
       function renderChips() {
         const list = COMPONENTS[currentTab];
         $('quickChips').innerHTML = list.map((c) => `
-          <button type="button" data-chip="${c.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">
+          <button type="button" data-chip="${c.id}" data-io="${c.ioType}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">
             ${c.icon} ${c.name.split(' (')[0]}
           </button>
         `).join('');
@@ -506,22 +522,19 @@
         panelInt.hidden = !isInt;
         $('diagramTitle').textContent = isInt
           ? '⚙️ Vista Interna (Hardware dentro del Gabinete)'
-          : '🖥️ Vista Externa (Periféricos de la Computadora)';
+          : '🖥️ Vista Externa (Periféricos de Entrada y Salida)';
         renderChips();
         selectComponent(COMPONENTS[currentTab][0].id);
+        applyFilter(currentFilter);
       }
+
+      renderPins('external', 'stageExternal');
+      renderPins('internal', 'stageInternal');
 
       tabExt.addEventListener('click', () => switchTab('external'));
       tabInt.addEventListener('click', () => switchTab('internal'));
-
-      document.querySelectorAll('.hotspot-group').forEach((el) => {
-        el.addEventListener('click', () => selectComponent(el.dataset.comp));
-        el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            selectComponent(el.dataset.comp);
-          }
-        });
+      document.querySelectorAll('[data-io-filter]').forEach((b) => {
+        b.addEventListener('click', () => applyFilter(b.dataset.ioFilter));
       });
 
       switchTab('external');
