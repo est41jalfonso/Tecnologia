@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión 2.° Grado • Procesos Técnicos de Servicios (S2HUA) | EST 41</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="./assets/portal.css" />
+  <style>
+    body {
+      font-family: 'Lexend', sans-serif;
+      background-color: #f8fafc;
+      background-image: linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #0f172a;
+    }
+    h1, h2, h3, .font-display { font-family: 'Fredoka', 'Lexend', sans-serif; }
+    .mode-tab { position: relative; }
+    .mode-tab[aria-selected="true"] { background: #ffffff; color: #4338ca; }
+    .mode-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 12% 0;
+      border-block-end: 3px solid #4f46e5;
+    }
+    .stage-3d {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid #c7d2fe;
+      background: #e0f2fe;
+    }
+    .stage-3d img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .pin-clean {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px 4px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow:
+        0 1px 3px rgba(2, 6, 23, 0.98),
+        0 0 8px rgba(2, 6, 23, 0.92),
+        1px 1px 0 rgba(2, 6, 23, 0.95),
+        -1px -1px 0 rgba(2, 6, 23, 0.95);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .pin-clean::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 1.5px rgba(2, 6, 23, 0.9);
+      flex-shrink: 0;
+    }
+    .pin-clean:hover,
+    .pin-clean:focus-visible {
+      transform: translate(-50%, -50%) scale(1.08);
+      color: #7dd3fc;
+      outline: none;
+      z-index: 20;
+    }
+    .pin-clean.is-selected {
+      transform: translate(-50%, -50%) scale(1.1);
+      color: #fde047;
+      border-bottom-color: #fde047;
+      z-index: 25;
+    }
+    .hotspot-group {
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .hotspot-group:hover,
+    .hotspot-group:focus-visible {
+      filter: drop-shadow(0 6px 12px rgba(79, 70, 229, 0.35));
+      transform: scale(1.035);
+      outline: none;
+    }
+    .hotspot-group.is-selected {
+      filter: drop-shadow(0 0 14px rgba(79, 70, 229, 0.7));
+    }
+    .hotspot-group.is-selected .hs-ring {
+      stroke: #4f46e5;
+      stroke-width: 4;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .anim-flow {
+        stroke-dasharray: 10 8;
+        animation: flowDash 1.4s linear infinite;
+      }
+      .anim-pulse-soft {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseSoft 2.4s ease-in-out infinite;
+      }
+      .anim-float {
+        animation: floatGentle 3.2s ease-in-out infinite;
+      }
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -36; } }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-indigo-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20">
+          <span class="material-symbols-outlined text-[26px]" aria-hidden="true">hub</span>
+        </div>
+        <div>
+          <strong class="font-display text-base sm:text-lg text-slate-900 block leading-tight">Misión 2.° Grado • Procesos Técnicos de Servicios</strong>
+          <span class="text-xs font-semibold text-slate-600">Colección Sk´asolil • De lo Humano y lo Comunitario (S2HUA) · EST 41</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="https://libros.conaliteg.gob.mx/pdf-reader/reader.html?nivel=secundaria&ciclo=2026&clave=S2HUA" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+          <span>Abrir Libro S2HUA ↗</span>
+        </a>
+        <a href="secundaria-est41.html#misiones-2do" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Regresar a Secundaria 41</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
+    <section class="bg-white rounded-3xl border-2 border-indigo-200 shadow-sm p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-300 font-extrabold text-xs uppercase tracking-wider">
+          2.° Grado Secundaria • CONALITEG S2HUA
+        </span>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Los Procesos Técnicos de Servicios en el Desarrollo de la Comunidad</h1>
+        <p class="text-sm sm:text-base text-slate-700">
+          Explora cómo los servicios organizan la vida comunitaria, qué etapas siguen para funcionar con calidad y cómo impulsan el bienestar en tu libro <strong>Colección Sk´asolil (S2HUA)</strong>.
+        </p>
+      </div>
+
+      <div class="mode-tablist grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-300 shrink-0" role="tablist" aria-label="Temas de 2.° grado S2HUA">
+        <button type="button" role="tab" id="tabServicios" class="mode-tab px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 cursor-pointer" aria-selected="true">🏥 Servicios</button>
+        <button type="button" role="tab" id="tabEtapas" class="mode-tab px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 cursor-pointer" aria-selected="false">⚙️ Etapas</button>
+        <button type="button" role="tab" id="tabImpacto" class="mode-tab px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 cursor-pointer" aria-selected="false">🌱 Impacto</button>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Escenario Interactivo -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-4 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="sceneTitle" class="font-display text-lg font-bold text-slate-900">🏥 Servicios Comunitarios Esenciales</h2>
+          <span id="exploredCounter" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">1 / 4 explorados</span>
+        </div>
+
+        <!-- ESCENA 1: SERVICIOS COMUNITARIOS (3D + FLUJOS ANIMADOS) -->
+        <div id="panelServicios" role="tabpanel" aria-labelledby="tabServicios">
+          <div class="stage-3d" aria-label="Escena 3D de servicios comunitarios esenciales">
+            <img src="./assets/servicios-2do-comunitarios-3d.jpg" alt="Ilustración 3D de servicios comunitarios: clínica de salud, escuela con Wi-Fi, agua potable y parque con alumbrado solar" />
+            <svg viewBox="0 0 680 382" class="stage-overlay" aria-hidden="true">
+              <path d="M250 110 L410 110" fill="none" stroke="rgba(14, 165, 233, 0.75)" stroke-width="3" class="anim-flow" />
+              <path d="M180 155 L180 230" fill="none" stroke="rgba(16, 185, 129, 0.75)" stroke-width="3" class="anim-flow" />
+              <path d="M490 155 L490 230" fill="none" stroke="rgba(245, 158, 11, 0.8)" stroke-width="3" class="anim-flow" />
+              <path d="M255 290 L405 290" fill="none" stroke="rgba(99, 102, 241, 0.75)" stroke-width="3" class="anim-flow" />
+            </svg>
+            <button type="button" class="pin-clean" data-topic="salud" style="left: 27%; top: 10%;" aria-label="Salud Comunitaria">Salud Comunitaria</button>
+            <button type="button" class="pin-clean" data-topic="educacion" style="left: 73%; top: 10%;" aria-label="Educación y Conectividad">Educación y TIC</button>
+            <button type="button" class="pin-clean" data-topic="agua" style="left: 27%; top: 92%;" aria-label="Agua Potable y Saneamiento">Agua y Saneamiento</button>
+            <button type="button" class="pin-clean" data-topic="energia" style="left: 73%; top: 92%;" aria-label="Energía y Alumbrado">Energía y Alumbrado</button>
+          </div>
+        </div>
+
+        <!-- ESCENA 2: ETAPAS DEL PROCESO DE SERVICIO -->
+        <div id="panelEtapas" role="tabpanel" aria-labelledby="tabEtapas" hidden>
+          <svg viewBox="0 0 680 382" class="w-full h-auto rounded-2xl border border-indigo-100 bg-gradient-to-br from-slate-50 via-indigo-50/70 to-sky-50" aria-label="Animación de las etapas de un proceso técnico de servicios">
+            <defs>
+              <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12" />
+              </filter>
+            </defs>
+            <path d="M185 110 L275 110" stroke="#0284c7" stroke-width="4" class="anim-flow" />
+            <path d="M405 110 L495 110" stroke="#6366f1" stroke-width="4" class="anim-flow" />
+            <path d="M545 165 Q545 268 415 268" stroke="#10b981" stroke-width="4" fill="none" class="anim-flow" />
+            <path d="M265 268 Q135 268 135 165" stroke="#f59e0b" stroke-width="4" fill="none" class="anim-flow" />
+
+            <g class="hotspot-group" tabindex="0" role="button" data-topic="diagnostico" aria-label="1. Diagnóstico de Necesidades">
+              <rect x="52" y="54" width="146" height="110" rx="20" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5" filter="url(#cardShadow)" class="hs-ring" />
+              <circle cx="125" cy="96" r="24" fill="#e0f2fe" class="anim-pulse-soft" />
+              <text x="125" y="104" text-anchor="middle" font-size="24">🔍</text>
+              <text x="125" y="144" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="800">1. Diagnóstico</text>
+            </g>
+
+            <g class="hotspot-group" tabindex="0" role="button" data-topic="planeacion" aria-label="2. Planeación y Diagrama de Gantt">
+              <rect x="267" y="54" width="146" height="110" rx="20" fill="#ffffff" stroke="#c7d2fe" stroke-width="2.5" filter="url(#cardShadow)" class="hs-ring" />
+              <circle cx="340" cy="96" r="24" fill="#e0e7ff" class="anim-float" />
+              <text x="340" y="104" text-anchor="middle" font-size="24">📅</text>
+              <text x="340" y="144" text-anchor="middle" fill="#4338ca" font-size="12" font-weight="800">2. Planeación</text>
+            </g>
+
+            <g class="hotspot-group" tabindex="0" role="button" data-topic="ejecucion" aria-label="3. Prestación del Servicio">
+              <rect x="482" y="54" width="146" height="110" rx="20" fill="#ffffff" stroke="#a7f3d0" stroke-width="2.5" filter="url(#cardShadow)" class="hs-ring" />
+              <circle cx="555" cy="96" r="24" fill="#d1fae5" class="anim-pulse-soft" />
+              <text x="555" y="104" text-anchor="middle" font-size="24">🛠️</text>
+              <text x="555" y="144" text-anchor="middle" fill="#047857" font-size="12" font-weight="800">3. Ejecución</text>
+            </g>
+
+            <g class="hotspot-group" tabindex="0" role="button" data-topic="evaluacion" aria-label="4. Evaluación y Mejora Continua">
+              <rect x="240" y="216" width="200" height="106" rx="22" fill="#ffffff" stroke="#fde68a" stroke-width="2.5" filter="url(#cardShadow)" class="hs-ring" />
+              <circle cx="340" cy="256" r="24" fill="#fef3c7" class="anim-float" />
+              <text x="340" y="264" text-anchor="middle" font-size="24">⭐</text>
+              <text x="340" y="302" text-anchor="middle" fill="#b45309" font-size="12" font-weight="800">4. Evaluación y Calidad</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- ESCENA 3: IMPACTO SOCIAL Y SUSTENTABLE -->
+        <div id="panelImpacto" role="tabpanel" aria-labelledby="tabImpacto" hidden>
+          <svg viewBox="0 0 680 382" class="w-full h-auto rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-indigo-50" aria-label="Animación del impacto social y sustentable de los servicios">
+            <ellipse cx="340" cy="191" rx="190" ry="118" fill="none" stroke="#34d399" stroke-width="3.5" class="anim-flow" />
+
+            <g class="hotspot-group" tabindex="0" role="button" data-topic="equidad" aria-label="Acceso Equitativo">
+              <rect x="245" y="30" width="190" height="82" rx="18" fill="#0284c7" stroke="#bae6fd" stroke-width="3" class="hs-ring" />
+              <text x="340" y="64" text-anchor="middle" font-size="22">🤝</text>
+              <text x="340" y="92" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Acceso Equitativo</text>
+            </g>
+
+            <g class="hotspot-group" tabindex="0" role="button" data-topic="sustentable" aria-label="Servicios Sustentables">
+              <rect x="54" y="150" width="180" height="82" rx="18" fill="#059669" stroke="#a7f3d0" stroke-width="3" class="hs-ring" />
+              <text x="144" y="184" text-anchor="middle" font-size="22" class="anim-pulse-soft">🌿</text>
+              <text x="144" y="212" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Cuidado Ambiental</text>
+            </g>
+
+            <g class="hotspot-group" tabindex="0" role="button" data-topic="seguridad" aria-label="Seguridad y Prevención">
+              <rect x="446" y="150" width="180" height="82" rx="18" fill="#4f46e5" stroke="#c7d2fe" stroke-width="3" class="hs-ring" />
+              <text x="536" y="184" text-anchor="middle" font-size="22" class="anim-float">🛡️</text>
+              <text x="536" y="212" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Prevención y Seguridad</text>
+            </g>
+
+            <g class="hotspot-group" tabindex="0" role="button" data-topic="participacion" aria-label="Participación Comunitaria">
+              <rect x="245" y="270" width="190" height="82" rx="18" fill="#d97706" stroke="#fde68a" stroke-width="3" class="hs-ring" />
+              <text x="340" y="304" text-anchor="middle" font-size="22" class="anim-pulse-soft">🏡</text>
+              <text x="340" y="332" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Desarrollo Comunitario</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="quickChips" class="mt-4 flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Tarjeta de Explicación + Referencia al Libro S2HUA -->
+      <aside class="lg:col-span-5 bg-white rounded-3xl border-2 border-indigo-300 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <span id="detailBadge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-extrabold uppercase">Servicio Comunitario</span>
+          <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">2.° Secundaria</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div id="detailIcon" class="w-16 h-16 rounded-2xl bg-indigo-50 border-2 border-indigo-200 flex items-center justify-center text-3xl shrink-0">🏥</div>
+          <div>
+            <h2 id="detailName" class="font-display text-2xl font-bold text-slate-900 leading-tight">Salud Comunitaria</h2>
+            <p class="text-xs font-bold text-indigo-700 mt-0.5">Colección Sk´asolil • De lo Humano y lo Comunitario</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">¿Cómo funciona este proceso técnico?</h3>
+          <p id="detailDesc" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">📍 Ejemplo en tu comunidad (EST 41)</h3>
+          <p id="detailExample" class="text-xs sm:text-sm text-emerald-950 font-semibold leading-relaxed"></p>
+        </div>
+
+        <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-900">📚 Consulta en tu Libro de Texto (CONALITEG S2HUA)</h3>
+          <p id="detailBookRef" class="text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed"></p>
+          <a href="https://libros.conaliteg.gob.mx/pdf-reader/reader.html?nivel=secundaria&ciclo=2026&clave=S2HUA" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition-colors">
+            <span>Consultar en Colección Sk´asolil 2.° (S2HUA) ↗</span>
+          </a>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const TOPICS = {
+        servicios: [
+          {
+            id: 'salud',
+            name: 'Salud Comunitaria y Telemedicina',
+            icon: '🏥',
+            badge: 'Servicio Esencial',
+            desc: 'A diferencia de un producto físico, el servicio de salud ofrece atención intangible mediante personal capacitado, equipos de diagnóstico, expedientes digitales e insumos médicos.',
+            example: 'En el centro de salud de Villas de Nuestra Señora de la Asunción, las citas digitales y el registro electrónico agilizan la atención de las familias.',
+            bookRef: 'Revisa en S2HUA (Colección Sk´asolil 2.°) la diferencia entre procesos técnicos de productos y procesos técnicos de servicios.'
+          },
+          {
+            id: 'educacion',
+            name: 'Educación y Conectividad (TIC)',
+            icon: '🏫',
+            badge: 'Servicio y TIC',
+            desc: 'Los servicios educativos integran aulas, bibliotecas, redes de internet y plataformas digitales para que toda la comunidad acceda al conocimiento.',
+            example: 'El portal educativo de la EST 41 y las aulas de informática permiten estudiar con cuestionarios, simuladores y libros digitales.',
+            bookRef: 'Consulta en tu libro S2HUA cómo las Tecnologías de la Información y la Comunicación (TIC) amplían la cobertura de los servicios.'
+          },
+          {
+            id: 'agua',
+            name: 'Agua Potable y Saneamiento',
+            icon: '💧',
+            badge: 'Infraestructura Básica',
+            desc: 'Involucra bombeo, potabilización, redes de tuberías y monitoreo técnico continuo para llevar agua limpia a escuelas y hogares.',
+            example: 'El mantenimiento preventivo de cisternas, llaves y bebederos escolares evita fugas y cuida un recurso vital en Aguascalientes.',
+            bookRef: 'Explora en S2HUA los insumos, medios técnicos y acciones estratégicas que hacen posible un servicio comunitario.'
+          },
+          {
+            id: 'energia',
+            name: 'Energía y Alumbrado Sustentable',
+            icon: '💡',
+            badge: 'Servicio Sustentable',
+            desc: 'El alumbrado público con luminarias LED y paneles solares mejora la seguridad de calles y parques reduciendo el impacto ambiental.',
+            example: 'Las lámparas solares en parques y senderos escolares iluminan el paso de los estudiantes sin consumir electricidad de combustibles fósiles.',
+            bookRef: 'Lee en S2HUA el apartado sobre impacto ambiental y alternativas sustentables en los procesos de servicios.'
+          }
+        ],
+        etapas: [
+          {
+            id: 'diagnostico',
+            name: '1. Diagnóstico de Necesidades',
+            icon: '🔍',
+            badge: 'Etapa Inicial',
+            desc: 'Antes de ofrecer un servicio se investigan los problemas reales de la comunidad mediante encuestas, observación y análisis de prioridades.',
+            example: 'Detectar en la escuela si falta señalización vial, mantenimiento en equipos o puntos de acopio para reciclaje.',
+            bookRef: 'Consulta en S2HUA cómo se identifican necesidades colectivas para diseñar un proyecto de servicio comunitario.'
+          },
+          {
+            id: 'planeacion',
+            name: '2. Planeación y Diagrama de Gantt',
+            icon: '📅',
+            badge: 'Organización Técnica',
+            desc: 'Se definen metas, responsables, tiempos y recursos usando planes de acción, diagramas de flujo y cronogramas o diagramas de Gantt.',
+            example: 'Organizar por semanas qué equipo diseña carteles, quién gestiona materiales y cuándo se realiza la jornada escolar.',
+            bookRef: 'Revisa en tu libro S2HUA el tema de planificación, diagramas de flujo y diagramas de Gantt para proyectos.'
+          },
+          {
+            id: 'ejecucion',
+            name: '3. Ejecución y Prestación del Servicio',
+            icon: '🛠️',
+            badge: 'Acción Técnica',
+            desc: 'Las personas aplican acciones estratégicas e instrumentales utilizando herramientas, máquinas y TIC para brindar el servicio con orden.',
+            example: 'Brindar soporte técnico básico a las computadoras del taller o realizar una campaña digital informativa para padres de familia.',
+            bookRef: 'Consulta en S2HUA el papel de las acciones estratégicas, instrumentales y de control durante un servicio.'
+          },
+          {
+            id: 'evaluacion',
+            name: '4. Evaluación y Mejora Continua',
+            icon: '⭐',
+            badge: 'Calidad del Servicio',
+            desc: 'Se verifica si el servicio resolvió la necesidad, qué opinan los usuarios y qué ajustes técnicos deben aplicarse para hacerlo más eficiente.',
+            example: 'Aplicar un breve formulario de retroalimentación para mejorar la atención y tiempos de respuesta en futuras misiones.',
+            bookRef: 'Explora en S2HUA el seguimiento, monitoreo y evaluación de procesos orientados al beneficio comunitario.'
+          }
+        ],
+        impacto: [
+          {
+            id: 'equidad',
+            name: 'Acceso Equitativo e Inclusión',
+            icon: '🤝',
+            badge: 'Impacto Social',
+            desc: 'Un buen servicio comunitario debe llegar a todas las personas sin discriminación, considerando accesibilidad física y digital.',
+            example: 'Controles de tamaño de texto y alto contraste en nuestro portal para que cualquier alumno pueda leer sin dificultad.',
+            bookRef: 'Revisa en S2HUA el sentido humano y comunitario de los servicios técnicos.'
+          },
+          {
+            id: 'sustentable',
+            name: 'Cuidado Ambiental en los Servicios',
+            icon: '🌿',
+            badge: 'Sustentabilidad',
+            desc: 'Todo servicio consume energía o insumos; diseñarlo con criterios ecológicos reduce residuos, emisiones y desperdicio de agua.',
+            example: 'Digitalizar avisos y formularios escolares reduce significativamente el consumo de papel y tinta en la secundaria.',
+            bookRef: 'Consulta en S2HUA cómo prevenir daños ecológicos y fomentar la responsabilidad social.'
+          },
+          {
+            id: 'seguridad',
+            name: 'Prevención y Seguridad Comunitaria',
+            icon: '🛡️',
+            badge: 'Cultura Preventiva',
+            desc: 'Los protocolos técnicos y las normas de seguridad protegen tanto a quienes operan el servicio como a quienes lo reciben.',
+            example: 'Respetar señalización de rutas de evacuación, mantenimiento eléctrico y uso seguro de datos personales en trámites en línea.',
+            bookRef: 'Relaciona este punto con los temas de prevención de riesgos en el apartado de Tecnología de S2HUA.'
+          },
+          {
+            id: 'participacion',
+            name: 'Participación y Desarrollo Local',
+            icon: '🏡',
+            badge: 'Bienestar Común',
+            desc: 'Cuando estudiantes, docentes y vecinos colaboran, los servicios fortalecen la economía local y la calidad de vida de toda la colonia.',
+            example: 'Proyectos estudiantiles que apoyan a comercios locales o mejoran áreas verdes alrededor de la EST 41.',
+            bookRef: 'Lee en S2HUA cómo los proyectos técnicos comunitarios impulsan el desarrollo social.'
+          }
+        ]
+      };
+
+      const explored = new Set();
+      let currentTab = 'servicios';
+      const $ = (id) => document.getElementById(id);
+
+      function selectTopic(topicId) {
+        const list = TOPICS[currentTab];
+        const item = list.find((t) => t.id === topicId) || list[0];
+        if (!item) return;
+
+        explored.add(`${currentTab}:${item.id}`);
+        const count = list.filter((t) => explored.has(`${currentTab}:${t.id}`)).length;
+        $('exploredCounter').textContent = `${count} / ${list.length} explorados`;
+
+        $('detailBadge').textContent = item.badge;
+        $('detailIcon').textContent = item.icon;
+        $('detailName').textContent = item.name;
+        $('detailDesc').textContent = item.desc;
+        $('detailExample').textContent = item.example;
+        $('detailBookRef').textContent = item.bookRef;
+
+        document.querySelectorAll('.hotspot-group, .pin-clean').forEach((g) => {
+          g.classList.toggle('is-selected', g.dataset.topic === item.id);
+        });
+        document.querySelectorAll('[data-chip]').forEach((b) => {
+          const active = b.dataset.chip === item.id;
+          b.className = active
+            ? 'px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-sm cursor-pointer'
+            : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer';
+        });
+      }
+
+      function renderChips() {
+        const list = TOPICS[currentTab];
+        $('quickChips').innerHTML = list.map((t) => `
+          <button type="button" data-chip="${t.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">
+            ${t.icon} ${t.name}
+          </button>
+        `).join('');
+        $('quickChips').querySelectorAll('[data-chip]').forEach((btn) => {
+          btn.addEventListener('click', () => selectTopic(btn.dataset.chip));
+        });
+      }
+
+      function switchTab(mode) {
+        currentTab = mode;
+        const tabs = { servicios: $('tabServicios'), etapas: $('tabEtapas'), impacto: $('tabImpacto') };
+        const panels = { servicios: $('panelServicios'), etapas: $('panelEtapas'), impacto: $('panelImpacto') };
+        const titles = {
+          servicios: '🏥 Servicios Comunitarios Esenciales',
+          etapas: '⚙️ Etapas de un Proceso Técnico de Servicios',
+          impacto: '🌱 Impacto Social y Sustentable'
+        };
+        Object.keys(tabs).forEach((k) => {
+          tabs[k].setAttribute('aria-selected', String(k === mode));
+          panels[k].hidden = k !== mode;
+        });
+        $('sceneTitle').textContent = titles[mode];
+        renderChips();
+        selectTopic(TOPICS[mode][0].id);
+      }
+
+      $('tabServicios').addEventListener('click', () => switchTab('servicios'));
+      $('tabEtapas').addEventListener('click', () => switchTab('etapas'));
+      $('tabImpacto').addEventListener('click', () => switchTab('impacto'));
+
+      document.querySelectorAll('.hotspot-group, .pin-clean').forEach((el) => {
+        el.addEventListener('click', () => selectTopic(el.dataset.topic));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectTopic(el.dataset.topic);
+          }
+        });
+      });
+
+      switchTab('servicios');
+    })();
+  </script>
+</body>
+</html>
