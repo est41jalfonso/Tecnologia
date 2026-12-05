@@ -207,78 +207,80 @@
           </div>
         </div>
 
-        <!-- ESCENA 2: ETAPAS DEL PROCESO DE SERVICIO -->
+        <!-- ESCENA 2: ETAPAS DEL PROCESO DE SERVICIO (3D + FLUJOS ANIMADOS) -->
         <div id="panelEtapas" role="tabpanel" aria-labelledby="tabEtapas" hidden>
-          <svg viewBox="0 0 680 382" class="w-full h-auto rounded-2xl border border-indigo-100 bg-gradient-to-br from-slate-50 via-indigo-50/70 to-sky-50" aria-label="Animación de las etapas de un proceso técnico de servicios">
-            <defs>
-              <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
-                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12" />
-              </filter>
-            </defs>
-            <path d="M185 110 L275 110" stroke="#0284c7" stroke-width="4" class="anim-flow" />
-            <path d="M405 110 L495 110" stroke="#6366f1" stroke-width="4" class="anim-flow" />
-            <path d="M545 165 Q545 268 415 268" stroke="#10b981" stroke-width="4" fill="none" class="anim-flow" />
-            <path d="M265 268 Q135 268 135 165" stroke="#f59e0b" stroke-width="4" fill="none" class="anim-flow" />
-
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="diagnostico" aria-label="1. Diagnóstico de Necesidades">
-              <rect x="52" y="54" width="146" height="110" rx="20" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5" filter="url(#cardShadow)" class="hs-ring" />
-              <circle cx="125" cy="96" r="24" fill="#e0f2fe" class="anim-pulse-soft" />
-              <text x="125" y="104" text-anchor="middle" font-size="24">🔍</text>
-              <text x="125" y="144" text-anchor="middle" fill="#0369a1" font-size="12" font-weight="800">1. Diagnóstico</text>
-            </g>
-
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="planeacion" aria-label="2. Planeación y Diagrama de Gantt">
-              <rect x="267" y="54" width="146" height="110" rx="20" fill="#ffffff" stroke="#c7d2fe" stroke-width="2.5" filter="url(#cardShadow)" class="hs-ring" />
-              <circle cx="340" cy="96" r="24" fill="#e0e7ff" class="anim-float" />
-              <text x="340" y="104" text-anchor="middle" font-size="24">📅</text>
-              <text x="340" y="144" text-anchor="middle" fill="#4338ca" font-size="12" font-weight="800">2. Planeación</text>
-            </g>
-
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="ejecucion" aria-label="3. Prestación del Servicio">
-              <rect x="482" y="54" width="146" height="110" rx="20" fill="#ffffff" stroke="#a7f3d0" stroke-width="2.5" filter="url(#cardShadow)" class="hs-ring" />
-              <circle cx="555" cy="96" r="24" fill="#d1fae5" class="anim-pulse-soft" />
-              <text x="555" y="104" text-anchor="middle" font-size="24">🛠️</text>
-              <text x="555" y="144" text-anchor="middle" fill="#047857" font-size="12" font-weight="800">3. Ejecución</text>
-            </g>
-
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="evaluacion" aria-label="4. Evaluación y Mejora Continua">
-              <rect x="240" y="216" width="200" height="106" rx="22" fill="#ffffff" stroke="#fde68a" stroke-width="2.5" filter="url(#cardShadow)" class="hs-ring" />
-              <circle cx="340" cy="256" r="24" fill="#fef3c7" class="anim-float" />
-              <text x="340" y="264" text-anchor="middle" font-size="24">⭐</text>
-              <text x="340" y="302" text-anchor="middle" fill="#b45309" font-size="12" font-weight="800">4. Evaluación y Calidad</text>
-            </g>
-          </svg>
+          <div class="stage-3d" aria-label="Escena 3D de las etapas de un proceso técnico de servicios">
+            <img src="./assets/servicios-2do-etapas-3d.jpg" alt="Ilustración 3D de etapas de un proceso técnico de servicios: diagnóstico con lupa, planeación con engranes y tablero, ejecución con herramientas y evaluación con estrellas" />
+            <svg viewBox="0 0 680 382" class="stage-overlay" aria-hidden="true">
+              <path d="M250 110 L410 110" fill="none" stroke="rgba(14, 165, 233, 0.8)" stroke-width="3" class="anim-flow" />
+              <path d="M490 155 L490 230" fill="none" stroke="rgba(16, 185, 129, 0.8)" stroke-width="3" class="anim-flow" />
+              <path d="M255 290 L405 290" fill="none" stroke="rgba(168, 85, 247, 0.8)" stroke-width="3" class="anim-flow" />
+              <path d="M180 230 L180 155" fill="none" stroke="rgba(99, 102, 241, 0.8)" stroke-width="3" class="anim-flow" />
+            </svg>
+            <button type="button" class="pin-clean" data-topic="diagnostico" style="left: 28%; top: 10%;" aria-label="1. Diagnóstico de Necesidades">1. Diagnóstico</button>
+            <button type="button" class="pin-clean" data-topic="planeacion" style="left: 72%; top: 10%;" aria-label="2. Planeación y Diagrama de Gantt">2. Planeación</button>
+            <button type="button" class="pin-clean" data-topic="ejecucion" style="left: 28%; top: 92%;" aria-label="3. Prestación del Servicio">3. Ejecución</button>
+            <button type="button" class="pin-clean" data-topic="evaluacion" style="left: 72%; top: 92%;" aria-label="4. Evaluación y Mejora Continua">4. Evaluación y Calidad</button>
+          </div>
         </div>
 
-        <!-- ESCENA 3: IMPACTO SOCIAL Y SUSTENTABLE -->
+        <!-- ESCENA 3: IMPACTO SOCIAL Y SUSTENTABLE (ESQUEMA ISOMÉTRICO 2x2) -->
         <div id="panelImpacto" role="tabpanel" aria-labelledby="tabImpacto" hidden>
-          <svg viewBox="0 0 680 382" class="w-full h-auto rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-indigo-50" aria-label="Animación del impacto social y sustentable de los servicios">
-            <ellipse cx="340" cy="191" rx="190" ry="118" fill="none" stroke="#34d399" stroke-width="3.5" class="anim-flow" />
+          <div class="stage-3d" style="background: linear-gradient(135deg, #d9f99d 0%, #cffafe 48%, #e0e7ff 100%);" aria-label="Esquema isométrico del impacto social y sustentable de los servicios">
+            <svg viewBox="0 0 680 382" class="stage-overlay" aria-hidden="true">
+              <defs>
+                <filter id="isoShadow" x="-15%" y="-15%" width="130%" height="140%">
+                  <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.16" />
+                </filter>
+                <linearGradient id="topPlate" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#f1f5f9" />
+                </linearGradient>
+              </defs>
 
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="equidad" aria-label="Acceso Equitativo">
-              <rect x="245" y="30" width="190" height="82" rx="18" fill="#0284c7" stroke="#bae6fd" stroke-width="3" class="hs-ring" />
-              <text x="340" y="64" text-anchor="middle" font-size="22">🤝</text>
-              <text x="340" y="92" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Acceso Equitativo</text>
-            </g>
+              <!-- Flujos animados conectando las 4 islas -->
+              <path d="M255 112 L425 112" fill="none" stroke="rgba(14, 165, 233, 0.78)" stroke-width="3" class="anim-flow" />
+              <path d="M185 162 L185 232" fill="none" stroke="rgba(99, 102, 241, 0.78)" stroke-width="3" class="anim-flow" />
+              <path d="M495 162 L495 232" fill="none" stroke="rgba(16, 185, 129, 0.78)" stroke-width="3" class="anim-flow" />
+              <path d="M255 292 L425 292" fill="none" stroke="rgba(245, 158, 11, 0.8)" stroke-width="3" class="anim-flow" />
 
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="sustentable" aria-label="Servicios Sustentables">
-              <rect x="54" y="150" width="180" height="82" rx="18" fill="#059669" stroke="#a7f3d0" stroke-width="3" class="hs-ring" />
-              <text x="144" y="184" text-anchor="middle" font-size="22" class="anim-pulse-soft">🌿</text>
-              <text x="144" y="212" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Cuidado Ambiental</text>
-            </g>
+              <!-- Isla 1: Acceso Equitativo (Arriba-Izquierda) -->
+              <g filter="url(#isoShadow)">
+                <path d="M185 162 L112 126 L185 90 L258 126 Z" fill="#38bdf8" />
+                <path d="M185 152 L112 116 L185 80 L258 116 Z" fill="url(#topPlate)" />
+                <circle cx="185" cy="110" r="24" fill="#e0f2fe" class="anim-pulse-soft" />
+                <text x="185" y="119" text-anchor="middle" font-size="28">🤝</text>
+              </g>
 
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="seguridad" aria-label="Seguridad y Prevención">
-              <rect x="446" y="150" width="180" height="82" rx="18" fill="#4f46e5" stroke="#c7d2fe" stroke-width="3" class="hs-ring" />
-              <text x="536" y="184" text-anchor="middle" font-size="22" class="anim-float">🛡️</text>
-              <text x="536" y="212" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Prevención y Seguridad</text>
-            </g>
+              <!-- Isla 2: Cuidado Ambiental (Arriba-Derecha) -->
+              <g filter="url(#isoShadow)">
+                <path d="M495 162 L422 126 L495 90 L568 126 Z" fill="#34d399" />
+                <path d="M495 152 L422 116 L495 80 L568 116 Z" fill="url(#topPlate)" />
+                <circle cx="495" cy="110" r="24" fill="#d1fae5" class="anim-float" />
+                <text x="495" y="119" text-anchor="middle" font-size="28">🌿</text>
+              </g>
 
-            <g class="hotspot-group" tabindex="0" role="button" data-topic="participacion" aria-label="Participación Comunitaria">
-              <rect x="245" y="270" width="190" height="82" rx="18" fill="#d97706" stroke="#fde68a" stroke-width="3" class="hs-ring" />
-              <text x="340" y="304" text-anchor="middle" font-size="22" class="anim-pulse-soft">🏡</text>
-              <text x="340" y="332" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Desarrollo Comunitario</text>
-            </g>
-          </svg>
+              <!-- Isla 3: Prevención y Seguridad (Abajo-Izquierda) -->
+              <g filter="url(#isoShadow)">
+                <path d="M185 322 L112 286 L185 250 L258 286 Z" fill="#818cf8" />
+                <path d="M185 312 L112 276 L185 240 L258 276 Z" fill="url(#topPlate)" />
+                <circle cx="185" cy="270" r="24" fill="#e0e7ff" class="anim-float" />
+                <text x="185" y="279" text-anchor="middle" font-size="28">🛡️</text>
+              </g>
+
+              <!-- Isla 4: Desarrollo Comunitario (Abajo-Derecha) -->
+              <g filter="url(#isoShadow)">
+                <path d="M495 322 L422 286 L495 250 L568 286 Z" fill="#fbbf24" />
+                <path d="M495 312 L422 276 L495 240 L568 276 Z" fill="url(#topPlate)" />
+                <circle cx="495" cy="270" r="24" fill="#fef3c7" class="anim-pulse-soft" />
+                <text x="495" y="279" text-anchor="middle" font-size="28">🏡</text>
+              </g>
+            </svg>
+            <button type="button" class="pin-clean" data-topic="equidad" style="left: 27%; top: 10%;" aria-label="Acceso Equitativo">Acceso Equitativo</button>
+            <button type="button" class="pin-clean" data-topic="sustentable" style="left: 73%; top: 10%;" aria-label="Servicios Sustentables">Cuidado Ambiental</button>
+            <button type="button" class="pin-clean" data-topic="seguridad" style="left: 27%; top: 92%;" aria-label="Seguridad y Prevención">Prevención y Seguridad</button>
+            <button type="button" class="pin-clean" data-topic="participacion" style="left: 73%; top: 92%;" aria-label="Participación Comunitaria">Desarrollo Comunitario</button>
+          </div>
         </div>
 
         <div id="quickChips" class="mt-4 flex flex-wrap gap-2"></div>
