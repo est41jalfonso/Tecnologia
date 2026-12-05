@@ -46,28 +46,53 @@
     .hotspot-pin {
       position: absolute;
       transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      padding: 0;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
+      justify-content: center;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 800;
-      border: 2px solid #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.28);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.34);
       cursor: pointer;
-      white-space: nowrap;
       transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+    }
+    .pin-tooltip {
+      position: absolute;
+      bottom: calc(100% + 7px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 40;
+    }
+    .hotspot-pin:hover .pin-tooltip,
+    .hotspot-pin:focus-visible .pin-tooltip,
+    .stage-wrap.show-labels .pin-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
     .hotspot-pin:hover,
     .hotspot-pin:focus-visible {
-      transform: translate(-50%, -50%) scale(1.1);
-      z-index: 20;
+      transform: translate(-50%, -50%) scale(1.14);
+      z-index: 30;
       outline: none;
     }
     .hotspot-pin.is-selected {
-      transform: translate(-50%, -50%) scale(1.14);
-      box-shadow: 0 0 0 3px #0f172a, 0 8px 18px rgba(15, 23, 42, 0.35);
+      transform: translate(-50%, -50%) scale(1.18);
+      box-shadow: 0 0 0 3px #0f172a, 0 0 0 6px rgba(255, 255, 255, 0.85), 0 8px 18px rgba(15, 23, 42, 0.4);
       z-index: 25;
     }
     .hotspot-pin.is-dimmed {
@@ -128,7 +153,12 @@
       <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 id="diagramTitle" class="font-display text-lg font-bold text-slate-900">🖥️ Vista Externa (Periféricos de Entrada y Salida)</h2>
-          <span id="exploredCounter" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">1 / 8 explorados</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="toggleLabelsBtn" aria-pressed="false" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer transition-colors">
+              🏷️ Mostrar nombres
+            </button>
+            <span id="exploredCounter" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">1 / 8 explorados</span>
+          </div>
         </div>
 
         <!-- Filtro de Entrada / Salida -->
@@ -307,7 +337,7 @@
             name: 'Tarjeta Madre',
             shortLabel: 'Tarjeta Madre',
             icon: '🟩',
-            x: 22, y: 74,
+            x: 29, y: 74,
             category: 'Componente Interno',
             ioType: 'proceso',
             flow: '⚙️ Interconexión Central',
@@ -321,7 +351,7 @@
             name: 'Procesador (CPU)',
             shortLabel: 'CPU',
             icon: '🧠',
-            x: 41, y: 23,
+            x: 41, y: 32,
             category: 'Componente Interno',
             ioType: 'proceso',
             flow: '⚙️ Procesamiento',
@@ -335,7 +365,7 @@
             name: 'Memoria RAM',
             shortLabel: 'RAM',
             icon: '⚡',
-            x: 54, y: 37,
+            x: 52, y: 32,
             category: 'Componente Interno',
             ioType: 'proceso',
             flow: '⚙️ Memoria Temporal',
@@ -349,7 +379,7 @@
             name: 'Unidad SSD / Disco Duro',
             shortLabel: 'SSD / Disco',
             icon: '💾',
-            x: 75, y: 27,
+            x: 68, y: 29,
             category: 'Componente Interno',
             ioType: 'mixto',
             flow: '🔄 Entrada / Salida (Datos)',
@@ -363,7 +393,7 @@
             name: 'Fuente de Poder (PSU)',
             shortLabel: 'Fuente (PSU)',
             icon: '🔌',
-            x: 77, y: 76,
+            x: 66, y: 77,
             category: 'Componente Interno',
             ioType: 'proceso',
             flow: '⚙️ Energía Eléctrica',
@@ -391,7 +421,7 @@
             name: 'Sistema de Enfriamiento',
             shortLabel: 'Enfriamiento',
             icon: '❄️',
-            x: 20, y: 29,
+            x: 28, y: 31,
             category: 'Componente Interno',
             ioType: 'proceso',
             flow: '⚙️ Control Térmico',
@@ -405,7 +435,7 @@
             name: 'Tarjeta de Red / Wi-Fi',
             shortLabel: 'Red / Wi-Fi',
             icon: '📡',
-            x: 49, y: 84,
+            x: 49, y: 79,
             category: 'Componente Interno',
             ioType: 'mixto',
             flow: '🔄 Entrada / Salida (Red)',
@@ -437,7 +467,7 @@
       function renderPins(tabKey, stageId) {
         const stage = $(stageId);
         stage.querySelectorAll('.hotspot-pin').forEach((p) => p.remove());
-        COMPONENTS[tabKey].forEach((c) => {
+        COMPONENTS[tabKey].forEach((c, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `hotspot-pin pin-${c.ioType}`;
@@ -445,7 +475,13 @@
           btn.dataset.io = c.ioType;
           btn.style.left = `${c.x}%`;
           btn.style.top = `${c.y}%`;
-          btn.textContent = `${c.icon} ${c.shortLabel || c.name.split(' (')[0]}`;
+          btn.setAttribute('aria-label', `${idx + 1}. ${c.name}`);
+          const numSpan = document.createElement('span');
+          numSpan.textContent = String(idx + 1);
+          const tipSpan = document.createElement('span');
+          tipSpan.className = 'pin-tooltip';
+          tipSpan.textContent = `${c.icon} ${c.shortLabel || c.name.split(' (')[0]}`;
+          btn.append(numSpan, tipSpan);
           btn.addEventListener('click', () => selectComponent(c.id));
           stage.appendChild(btn);
         });
@@ -503,9 +539,9 @@
 
       function renderChips() {
         const list = COMPONENTS[currentTab];
-        $('quickChips').innerHTML = list.map((c) => `
+        $('quickChips').innerHTML = list.map((c, idx) => `
           <button type="button" data-chip="${c.id}" data-io="${c.ioType}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">
-            ${c.icon} ${c.name.split(' (')[0]}
+            <span class="opacity-75 font-extrabold mr-1">${idx + 1}.</span>${c.icon} ${c.name.split(' (')[0]}
           </button>
         `).join('');
         $('quickChips').querySelectorAll('[data-chip]').forEach((btn) => {
@@ -533,6 +569,13 @@
 
       tabExt.addEventListener('click', () => switchTab('external'));
       tabInt.addEventListener('click', () => switchTab('internal'));
+      $('toggleLabelsBtn').addEventListener('click', () => {
+        const active = !$('stageExternal').classList.contains('show-labels');
+        $('stageExternal').classList.toggle('show-labels', active);
+        $('stageInternal').classList.toggle('show-labels', active);
+        $('toggleLabelsBtn').setAttribute('aria-pressed', String(active));
+        $('toggleLabelsBtn').textContent = active ? '👁️ Ocultar nombres' : '🏷️ Mostrar nombres';
+      });
       document.querySelectorAll('[data-io-filter]').forEach((b) => {
         b.addEventListener('click', () => applyFilter(b.dataset.ioFilter));
       });
