@@ -1,6 +1,7 @@
 /**
- * PortalLeaderboard — Panel Top 5 de Logros (0 a 5 estrellas) para Primaria y Secundaria
- * Combina registros locales de misiones con la Base Maestra de Secundaria EST 41.
+ * PortalLeaderboard — Panel Top 10 Mejores Récords en Juegos (0 a 5 estrellas)
+ * Muestra únicamente a los 10 estudiantes con mejores récords en los videojuegos educativos
+ * (sin mezclar calificaciones de evaluaciones académicas).
  */
 (function () {
   const STORAGE_KEY = 'est41_leaderboard_records_v1';
@@ -27,6 +28,17 @@
     return 0;
   }
 
+  function scoreToStars(score, bestGrade) {
+    if (Number(bestGrade) > 0) return gradeToStars(bestGrade);
+    const s = Number(score) || 0;
+    if (s >= 8000) return 5;
+    if (s >= 4000) return 4;
+    if (s >= 1500) return 3;
+    if (s >= 500) return 2;
+    if (s > 0) return 1;
+    return 0;
+  }
+
   function renderStarsHtml(stars, dark) {
     const s = Math.max(0, Math.min(5, Math.round(Number(stars) || 0)));
     const filled = '★'.repeat(s);
@@ -37,6 +49,10 @@
       `<span style="color:${filledColor};">${filled}</span>` +
       `<span style="color:${emptyColor};">${empty}</span>` +
       `</span>`;
+  }
+
+  function formatPts(n) {
+    return (Number(n) || 0).toLocaleString('es-MX');
   }
 
   function loadLocalRecords() {
@@ -61,7 +77,7 @@
     if (!entry || !entry.studentName) return;
     const scope = entry.scope === 'secundaria' ? 'secundaria' : 'primaria';
     const grade = Math.max(0, Math.min(10, Number(entry.grade) || 0));
-    const stars = entry.stars != null ? Math.max(0, Math.min(5, Number(entry.stars))) : gradeToStars(grade);
+    const stars = entry.stars != null ? Math.max(0, Math.min(5, Number(entry.stars))) : scoreToStars(entry.score, grade);
     const records = loadLocalRecords();
     records.push({
       scope,
@@ -77,19 +93,41 @@
     saveLocalRecords(records);
   }
 
-  async function fetchSecGroup(groupCode) {
+  async function fetchSecGroupGames(groupCode) {
     if (secCache[groupCode]) return secCache[groupCode];
-    const resp = await fetch(`${SEC_DB_URL}?action=snapshot&group=${encodeURIComponent(groupCode)}`, { cache: 'no-store' });
+    const resp = await fetch(`${SEC_DB_URL}?action=games_ranking&group=${encodeURIComponent(groupCode)}`, { cache: 'no-store' });
     const data = await resp.json();
-    if (data && data.ok && data.snap && data.snap.studentsByN) {
-      const list = Object.values(data.snap.studentsByN)
-        .filter((s) => s && s.name)
-        .map((s) => ({
-          name: String(s.name).trim(),
-          group: groupCode,
-          average: Number(s.average || s.finalGrade || 0),
-          projectsDone: Array.isArray(s.projects) ? s.projects.filter((p) => p && p.score != null).length : 0
-        }));
+    if (data && data.ok && data.gamesProgress && typeof data.gamesProgress === 'object') {
+      const byStudent = new Map();
+      Object.values(data.gamesProgress).forEach((entries) => {
+        if (!Array.isArray(entries)) return;
+        entries.forEach((gp) => {
+          if (!gp || !gp.name) return;
+          const name = String(gp.name).trim();
+          const key = `${name.toUpperCase()}|${groupCode.toUpperCase()}`;
+          if (!byStudent.has(key)) {
+            byStudent.set(key, {
+              name,
+              group: groupCode,
+              bestScore: 0,
+              totalScore: 0,
+              bestGrade: 0,
+              sessions: 0,
+              games: new Set()
+            });
+          }
+          const acc = byStudent.get(key);
+          acc.bestScore = Math.max(acc.bestScore, Number(gp.bestScore) || Number(gp.lastScore) || 0);
+          acc.totalScore += Number(gp.totalScore) || 0;
+          acc.bestGrade = Math.max(acc.bestGrade, Number(gp.bestGrade) || Number(gp.lastGrade) || 0);
+          acc.sessions += Number(gp.sessions) || 1;
+          if (gp.gameName || gp.gameId) acc.games.add(gp.gameName || gp.gameId);
+        });
+      });
+      const list = Array.from(byStudent.values()).map((st) => ({
+        ...st,
+        games: Array.from(st.games)
+      }));
       secCache[groupCode] = list;
       return list;
     }
@@ -98,7 +136,6 @@
 
   function aggregateLocalByStudent(scope, groupFilter) {
     const records = loadLocalRecords().filter((r) => r.scope === scope);
-    // También incluir historial de KeyStrike si estamos en secundaria
     if (scope === 'secundaria') {
       try {
         const ksRaw = localStorage.getItem('keystrike_est41_history_v1');
@@ -110,7 +147,7 @@
               records.push({
                 scope: 'secundaria',
                 gameId: 'keystrike',
-                gameName: 'KeyStrike',
+                gameName: 'KeyStrike EST 41',
                 studentName: k.student,
                 group: gMatch || k.group || '',
                 grade: Number(k.grade) || 0,
@@ -134,18 +171,20 @@
         map.set(key, {
           name: r.studentName,
           group: r.group || (scope === 'primaria' ? '3A' : ''),
-          totalGrade: 0,
-          count: 0,
-          bestGrade: 0,
+          bestScore: 0,
           totalScore: 0,
+          bestGrade: 0,
+          sessions: 0,
           games: new Set()
         });
       }
       const acc = map.get(key);
-      acc.totalGrade += Number(r.grade) || 0;
-      acc.count += 1;
-      acc.bestGrade = Math.max(acc.bestGrade, Number(r.grade) || 0);
-      acc.totalScore += Number(r.score) || 0;
+      const sc = Number(r.score) || 0;
+      const gr = Number(r.grade) || 0;
+      acc.bestScore = Math.max(acc.bestScore, sc);
+      acc.totalScore += sc;
+      acc.bestGrade = Math.max(acc.bestGrade, gr);
+      acc.sessions += 1;
       acc.games.add(r.gameName || r.gameId);
     });
     return map;
@@ -158,30 +197,36 @@
     if (data && data.ok && Array.isArray(data.rows)) {
       const headers = Array.isArray(data.headers) ? data.headers : [];
       const idxName = headers.indexOf('nombre') !== -1 ? headers.indexOf('nombre') : 2;
-      const idxAvg = headers.indexOf('promedio_general') !== -1 ? headers.indexOf('promedio_general') : 30;
       const idxOp = headers.indexOf('operaciones_intentos') !== -1 ? headers.indexOf('operaciones_intentos') : 3;
       const idxFr = headers.indexOf('fracciones_misiones') !== -1 ? headers.indexOf('fracciones_misiones') : 12;
       const idxOr = headers.indexOf('ortografia_misiones') !== -1 ? headers.indexOf('ortografia_misiones') : 21;
+      const idxOpBest = headers.indexOf('operaciones_mejor_puntaje');
+      const idxFrBest = headers.indexOf('fracciones_mejor_puntaje');
+      const idxOrBest = headers.indexOf('ortografia_mejor_puntaje');
 
       primariaCache = data.rows
         .filter((r) => r && r[idxName])
         .map((r) => {
-          const avg = Number(r[idxAvg]) || 0;
           const missions = (Number(r[idxOp]) || 0) + (Number(r[idxFr]) || 0) + (Number(r[idxOr]) || 0);
+          const bestGameScore = Math.max(
+            idxOpBest !== -1 ? Number(r[idxOpBest]) || 0 : 0,
+            idxFrBest !== -1 ? Number(r[idxFrBest]) || 0 : 0,
+            idxOrBest !== -1 ? Number(r[idxOrBest]) || 0 : 0
+          );
           return {
             name: String(r[idxName]).trim(),
             group: '3A',
-            average: avg,
-            missions
+            missions,
+            bestScore: bestGameScore || missions * 100
           };
         })
-        .filter((s) => s.average > 0 || s.missions > 0);
+        .filter((s) => s.missions > 0 || s.bestScore > 0);
       return primariaCache;
     }
     return [];
   }
 
-  async function buildTop5(scope, groupFilter) {
+  async function buildTop10(scope, groupFilter) {
     const localMap = aggregateLocalByStudent(scope, groupFilter);
 
     if (scope === 'primaria') {
@@ -191,90 +236,88 @@
       remoteList.forEach((st) => {
         const key = `${st.name.toUpperCase()}|3A`;
         const local = localMap.get(key);
-        const localAvg = local && local.count > 0 ? local.totalGrade / local.count : 0;
-        const combined = local && local.count > 0
-          ? Math.max(st.average, (st.average * 0.6) + (localAvg * 0.4))
-          : st.average;
-        const missions = Math.max(st.missions, local ? local.count : 0);
+        const bestScore = Math.max(st.bestScore, local ? local.bestScore : 0);
+        const missions = Math.max(st.missions, local ? local.sessions : 0);
         merged.set(key, {
           name: st.name,
           group: '3.º A',
-          stars: gradeToStars(combined),
-          grade: Math.round(combined * 10) / 10,
-          missions,
-          score: local ? local.totalScore : Math.round(combined * 100),
-          detail: `Base: ${st.average.toFixed(1)} • ${missions} misión${missions === 1 ? '' : 'es'}`
+          stars: scoreToStars(bestScore, local ? local.bestGrade : 0),
+          bestScore,
+          totalScore: local ? local.totalScore : bestScore,
+          sessions: missions,
+          detail: `${missions} partida${missions === 1 ? '' : 's'} en juegos`
         });
       });
 
       localMap.forEach((item, key) => {
         if (!merged.has(key)) {
-          const avg = item.count > 0 ? item.totalGrade / item.count : 0;
           merged.set(key, {
             name: item.name,
             group: '3.º A',
-            stars: gradeToStars(avg),
-            grade: Math.round(avg * 10) / 10,
-            missions: item.count,
-            score: item.totalScore,
-            detail: `${item.count} misión${item.count === 1 ? '' : 'es'} • Prom: ${avg.toFixed(1)}`
+            stars: scoreToStars(item.bestScore, item.bestGrade),
+            bestScore: item.bestScore,
+            totalScore: item.totalScore,
+            sessions: item.sessions,
+            detail: `${Array.from(item.games).join(', ') || 'Juegos'} • ${item.sessions} partida${item.sessions === 1 ? '' : 's'}`
           });
         }
       });
 
       const list = Array.from(merged.values());
-      list.sort((a, b) => b.stars - a.stars || b.grade - a.grade || b.missions - a.missions || b.score - a.score);
-      return list.slice(0, 5);
+      list.sort((a, b) => b.bestScore - a.bestScore || b.sessions - a.sessions || b.totalScore - a.totalScore);
+      return list.slice(0, 10);
     }
 
-    // Secundaria: consultar Base Maestra de los grupos seleccionados
+    // Secundaria: consultar exclusivamente récords de videojuegos (VIDEOJUEGOS_PROGRESO)
     const targetGroups = groupFilter && groupFilter !== 'ALL' ? [groupFilter] : SEC_GROUPS;
-    const groupResults = await Promise.all(targetGroups.map((g) => fetchSecGroup(g).catch(() => [])));
+    const groupResults = await Promise.all(targetGroups.map((g) => fetchSecGroupGames(g).catch(() => [])));
     const merged = new Map();
 
     groupResults.flat().forEach((st) => {
       const key = `${st.name.toUpperCase()}|${st.group.toUpperCase()}`;
       const local = localMap.get(key);
-      const localAvg = local && local.count > 0 ? local.totalGrade / local.count : 0;
-      const combinedGrade = local && local.count > 0
-        ? Math.max(st.average, (st.average * 0.6) + (localAvg * 0.4))
-        : st.average;
-      const stars = gradeToStars(combinedGrade);
+      const bestScore = Math.max(st.bestScore, local ? local.bestScore : 0);
+      const bestGrade = Math.max(st.bestGrade, local ? local.bestGrade : 0);
+      const totalScore = Math.max(st.totalScore, local ? local.totalScore : 0);
+      const sessions = Math.max(st.sessions, local ? local.sessions : 0);
+      const gamesSet = new Set(st.games || []);
+      if (local && local.games) local.games.forEach((g) => gamesSet.add(g));
+      const gamesLabel = Array.from(gamesSet).slice(0, 2).join(', ') || 'Videojuegos';
+
       merged.set(key, {
         name: st.name,
         group: GROUP_LABELS[st.group] || st.group,
-        stars,
-        grade: Math.round(combinedGrade * 10) / 10,
-        missions: (local ? local.count : 0) + st.projectsDone,
-        score: local ? local.totalScore : Math.round(combinedGrade * 100),
-        detail: local && local.count > 0
-          ? `Base: ${st.average.toFixed(1)} • ${local.count} misión(es)`
-          : `Base Maestra: ${st.average.toFixed(1)}/10`
+        stars: scoreToStars(bestScore, bestGrade),
+        bestScore,
+        totalScore,
+        bestGrade,
+        sessions,
+        detail: `${gamesLabel} • ${sessions} partida${sessions === 1 ? '' : 's'}`
       });
     });
 
-    // Incluir también registros locales que no hayan coincidido exactamente con la base
     localMap.forEach((item, key) => {
-      if (!merged.has(key)) {
-        const avg = item.count > 0 ? item.totalGrade / item.count : 0;
+      if (!merged.has(key) && (item.bestScore > 0 || item.sessions > 0)) {
+        const gamesLabel = Array.from(item.games).slice(0, 2).join(', ') || 'Videojuegos';
         merged.set(key, {
           name: item.name,
           group: GROUP_LABELS[item.group] || item.group || 'EST 41',
-          stars: gradeToStars(avg),
-          grade: Math.round(avg * 10) / 10,
-          missions: item.count,
-          score: item.totalScore,
-          detail: `${item.count} misión(es) • Prom: ${avg.toFixed(1)}`
+          stars: scoreToStars(item.bestScore, item.bestGrade),
+          bestScore: item.bestScore,
+          totalScore: item.totalScore,
+          bestGrade: item.bestGrade,
+          sessions: item.sessions,
+          detail: `${gamesLabel} • ${item.sessions} partida${item.sessions === 1 ? '' : 's'}`
         });
       }
     });
 
     const list = Array.from(merged.values());
-    list.sort((a, b) => b.stars - a.stars || b.grade - a.grade || b.missions - a.missions || b.score - a.score);
-    return list.slice(0, 5);
+    list.sort((a, b) => b.bestScore - a.bestScore || b.bestGrade - a.bestGrade || b.totalScore - a.totalScore || b.sessions - a.sessions);
+    return list.slice(0, 10);
   }
 
-  async function renderTop5Panel(containerId, options = {}) {
+  async function renderTop10Panel(containerId, options = {}) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -297,15 +340,15 @@
           <div>
             <div style="font-weight:800;font-size:0.95rem;display:flex;align-items:center;gap:6px;">
               <span>🏆</span>
-              <span>Top 5 Mejores Logros • ${scope === 'secundaria' ? 'Secundaria EST 41' : 'Primaria 3.º A'}</span>
+              <span>Top 10 Mejores Récords en Juegos • ${scope === 'secundaria' ? 'Secundaria EST 41' : 'Primaria 3.º A'}</span>
             </div>
             <div style="font-size:0.75rem;color:${subColor};font-weight:600;margin-top:2px;">
-              Avance de misiones y base de datos (0 a 5 estrellas ★)
+              Mejores puntajes récord en videojuegos educativos (0 a 5 estrellas ★)
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
             ${scope === 'secundaria' ? `
-              <select data-lb-group style="${selectStyle}" aria-label="Filtrar Top 5 por grupo">
+              <select data-lb-group style="${selectStyle}" aria-label="Filtrar Top 10 por grupo">
                 <option value="ALL">Todos los grupos</option>
                 <option value="1A">1.º A</option>
                 <option value="1B">1.º B</option>
@@ -317,7 +360,7 @@
           </div>
         </div>
         <div data-lb-list style="display:flex;flex-direction:column;gap:6px;">
-          <div style="font-size:0.8rem;color:${subColor};padding:8px 0;">Cargando Top 5 de logros…</div>
+          <div style="font-size:0.8rem;color:${subColor};padding:8px 0;">Cargando Top 10 de récords en juegos…</div>
         </div>
       </div>
     `;
@@ -328,22 +371,22 @@
     if (groupSel) groupSel.value = currentGroup;
 
     async function refresh() {
-      if (listEl) listEl.innerHTML = `<div style="font-size:0.8rem;color:${subColor};padding:6px 0;">Consultando base de datos…</div>`;
-      const top5 = await buildTop5(scope, currentGroup);
+      if (listEl) listEl.innerHTML = `<div style="font-size:0.8rem;color:${subColor};padding:6px 0;">Consultando récords de juegos…</div>`;
+      const top10 = await buildTop10(scope, currentGroup);
       if (!listEl) return;
-      if (!top5.length) {
+      if (!top10.length) {
         listEl.innerHTML = `
           <div style="${rowBg}border-radius:12px;padding:10px 12px;font-size:0.8rem;color:${subColor};font-weight:600;">
-            Aún no hay misiones evaluadas registradas en este dispositivo. ¡Completa una misión para ganar hasta 5 estrellas ★★★★★ y aparecer en el Top 5!
+            Aún no hay récords registrados en los juegos para este grupo. ¡Juega una partida para establecer el primer récord!
           </div>
         `;
         return;
       }
-      const medals = ['🥇', '🥈', '🥉', '4°', '5°'];
-      listEl.innerHTML = top5.map((st, idx) => `
+      const medals = ['🥇', '🥈', '🥉', '4°', '5°', '6°', '7°', '8°', '9°', '10°'];
+      listEl.innerHTML = top10.map((st, idx) => `
         <div style="${rowBg}border-radius:12px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-            <span style="font-size:1rem;font-weight:800;min-width:24px;text-align:center;">${medals[idx] || (idx + 1) + '°'}</span>
+            <span style="font-size:0.95rem;font-weight:800;min-width:26px;text-align:center;">${medals[idx] || (idx + 1) + '°'}</span>
             <div style="min-width:0;">
               <div style="font-weight:800;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(st.name)}</div>
               <div style="font-size:0.7rem;color:${subColor};font-weight:600;">${escapeHtml(st.group)} • ${escapeHtml(st.detail)}</div>
@@ -351,8 +394,8 @@
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
             ${renderStarsHtml(st.stars, dark)}
-            <span style="font-weight:800;font-size:0.78rem;padding:2px 7px;border-radius:999px;background:${dark ? 'rgba(56,189,248,0.2)' : '#fef3c7'};color:${dark ? '#7dd3fc' : '#92400e'};">
-              ${st.grade.toFixed(1)}
+            <span style="font-weight:800;font-size:0.76rem;padding:2px 8px;border-radius:999px;background:${dark ? 'rgba(56,189,248,0.2)' : '#fef3c7'};color:${dark ? '#7dd3fc' : '#92400e'};white-space:nowrap;">
+              ${formatPts(st.bestScore)} pts
             </span>
           </div>
         </div>
@@ -381,7 +424,9 @@
 
   window.PortalLeaderboard = {
     gradeToStars,
+    scoreToStars,
     recordAchievement,
-    renderTop5Panel
+    renderTop10Panel,
+    renderTop5Panel: renderTop10Panel
   };
 })();
