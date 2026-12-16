@@ -176,6 +176,11 @@ function buildDefaultShortKey_(name, groupCode, listNum) {
   return initials + String(groupCode || '').toUpperCase() + pad2_(listNum);
 }
 
+function round1_(v) {
+  if (v === null || v === undefined || v === '' || !isFinite(Number(v))) return null;
+  return Math.round(Number(v) * 10) / 10;
+}
+
 function deriveLevelFromGrade_(finalGrade, average) {
   var g = finalGrade !== null ? finalGrade : (average !== null ? Math.round(average) : null);
   if (g === null) return '';
@@ -384,8 +389,8 @@ function buildUnifiedGroupData_(groupCode) {
         var dashInfo = dashByN[listNum] || {};
         var shortKey = dashInfo.shortKey || buildDefaultShortKey_(studentName, groupCode, listNum);
 
-        var avgVal = numOrNull_(row[12]);
-        var finalVal = numOrNull_(row[13]);
+        var avgVal = round1_(numOrNull_(row[12]));
+        var finalVal = round1_(numOrNull_(row[13]));
         var rawLevel = row[14] !== '' && row[14] !== null ? String(row[14]).trim() : '';
         var finalLevel = rawLevel || deriveLevelFromGrade_(finalVal, avgVal);
         var rawStatus = row[15] !== '' && row[15] !== null ? String(row[15]).trim() : '';
@@ -397,11 +402,11 @@ function buildUnifiedGroupData_(groupCode) {
           shortKey: shortKey,
           name: studentName,
           traits: {
-            trabajos: numOrNull_(row[2]),
-            practicas: numOrNull_(row[3]),
-            cuestionarios: numOrNull_(row[4]),
-            proyectos: numOrNull_(row[5]),
-            cuadernillo: numOrNull_(row[6])
+            trabajos: round1_(numOrNull_(row[2])),
+            practicas: round1_(numOrNull_(row[3])),
+            cuestionarios: round1_(numOrNull_(row[4])),
+            proyectos: round1_(numOrNull_(row[5])),
+            cuadernillo: round1_(numOrNull_(row[6]))
           },
           average: avgVal,
           finalGrade: finalVal,
@@ -556,7 +561,7 @@ function buildUnifiedGroupData_(groupCode) {
   var groupSd = null;
   if (avgs.length > 0) {
     var sum = avgs.reduce(function(acc, x) { return acc + x; }, 0);
-    groupAvg = Math.round((sum / avgs.length) * 100) / 100;
+    groupAvg = round1_(sum / avgs.length);
     var sqDiff = avgs.reduce(function(acc, x) { return acc + Math.pow(x - groupAvg, 2); }, 0);
     groupSd = Math.round(Math.sqrt(sqDiff / avgs.length) * 100) / 100;
   }
