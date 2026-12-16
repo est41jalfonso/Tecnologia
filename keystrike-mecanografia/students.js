@@ -155,34 +155,29 @@ window.STUDENT_GROUPS = {
                 "shortKey": "RDB1A30"
             },
             {
-                "name": "REYES GARCIA LUIS NEFTALI",
-                "listNum": 31,
-                "shortKey": "RGL1A31"
-            },
-            {
                 "name": "TERRONES MALDONADO ALEXIA",
-                "listNum": 32,
-                "shortKey": "TMA1A32"
+                "listNum": 31,
+                "shortKey": "TMA1A31"
             },
             {
                 "name": "TISCAREÑO DIAZ SHERYL DAYANNA",
-                "listNum": 33,
-                "shortKey": "TDS1A33"
+                "listNum": 32,
+                "shortKey": "TDS1A32"
             },
             {
                 "name": "TORRES LOPEZ ALEXANDER YADIEL",
-                "listNum": 34,
-                "shortKey": "TLA1A34"
+                "listNum": 33,
+                "shortKey": "TLA1A33"
             },
             {
                 "name": "VAZQUEZ JIMENEZ DOMINICK EDUARDO",
-                "listNum": 35,
-                "shortKey": "VJD1A35"
+                "listNum": 34,
+                "shortKey": "VJD1A34"
             },
             {
                 "name": "VILLA GAYTAN MAYRELIN CRISTEL",
-                "listNum": 36,
-                "shortKey": "VGM1A36"
+                "listNum": 35,
+                "shortKey": "VGM1A35"
             }
         ]
     },
@@ -512,34 +507,39 @@ window.STUDENT_GROUPS = {
                 "shortKey": "RRJ2B27"
             },
             {
-                "name": "SANCHEZ MARQUEZ EMILY VALERIA",
+                "name": "RODRIGUEZ TISCAREÑO AMAIRANI",
                 "listNum": 28,
-                "shortKey": "SME2B28"
+                "shortKey": "RTA2B28"
+            },
+            {
+                "name": "SANCHEZ MARQUEZ EMILY VALERIA",
+                "listNum": 29,
+                "shortKey": "SME2B29"
             },
             {
                 "name": "SANTANA ORTIZ CRISTOFER",
-                "listNum": 29,
-                "shortKey": "SOC2B29"
+                "listNum": 30,
+                "shortKey": "SOC2B30"
             },
             {
                 "name": "SAUCEDO MURILLO PAVEL ANTONIO",
-                "listNum": 30,
-                "shortKey": "SMP2B30"
+                "listNum": 31,
+                "shortKey": "SMP2B31"
             },
             {
                 "name": "SILVA ALTAMIRA YARETZI QUETZALLI",
-                "listNum": 31,
-                "shortKey": "SAY2B31"
+                "listNum": 32,
+                "shortKey": "SAY2B32"
             },
             {
                 "name": "VELA ARELLANO XIMENA ELIZABETH",
-                "listNum": 32,
-                "shortKey": "VAX2B32"
+                "listNum": 33,
+                "shortKey": "VAX2B33"
             },
             {
                 "name": "VELASCO ZERMEÑO OLIVER ALEXANDER",
-                "listNum": 33,
-                "shortKey": "VZO2B33"
+                "listNum": 34,
+                "shortKey": "VZO2B34"
             }
         ]
     },
@@ -680,12 +680,12 @@ window.STUDENT_GROUPS = {
             {
                 "name": "VAZQUEZ VAZQUEZ EDUARDO ALEJANDRO",
                 "listNum": 27,
-                "shortKey": "VVE3C28"
+                "shortKey": "VVE3C27"
             },
             {
                 "name": "ZACARIAS ORTIZ YESSENIA GUADALUPE",
                 "listNum": 28,
-                "shortKey": "ZOY3C27"
+                "shortKey": "ZOY3C28"
             }
         ]
     }
